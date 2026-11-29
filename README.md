@@ -1,6 +1,6 @@
 # Maison Null
 
-A design house in Singapore. It designs websites and apps people enjoy using, then builds them so they keep working.
+An AI studio for restaurants, in Singapore: commission-free ordering, AI that answers guests and brings regulars back, and content made from real food.
 
 Live at **[maisonnull.github.io](https://maisonnull.github.io)**.
 

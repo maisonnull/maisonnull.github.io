@@ -1,20 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { practices, waysToWork, collective, ordering, founding, included, faq } from '../commissions';
+import { practices, waysToWork, collective, ordering, founding, aiFounding, houseRules, included, faq } from '../commissions';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const steps = [
-  { name: 'Enquire', text: 'Tell us what you need and when. We reply within two working days.' },
-  { name: 'Scope', text: 'We agree what is being made, the price and the dates, in writing, before any work starts.' },
-  { name: 'Design', text: 'You see the design first, so it can change before anything is built or printed.' },
-  { name: 'Build', text: 'You get a private preview link, or proofs, to check progress as it takes shape.' },
-  { name: 'Launch', text: 'It goes live on your domain, or to print, in your name. You own everything, including the source files.' },
+  { name: 'Enquire', text: 'Tell us about the restaurant and what you need. We reply within two working days.' },
+  { name: 'Scope', text: 'We agree what is being set up, the price and the dates, in writing, before any work starts.' },
+  { name: 'Set up', text: 'Your menu, outlets and accounts are connected, and you see every screen before your guests do.' },
+  { name: 'Launch', text: 'It goes live in your name, on your accounts. You own everything, including the data and the files.' },
+  { name: 'Report', text: 'Every month, one page on what the AI did and what it brought in.' },
 ];
 ---
-<Base title="Services" current="commissions" description="Brand, digital products and restaurant ordering by Maison Null, with starting prices.">
+<Base title="Services" current="commissions" description="Restaurant ordering, AI Growth add-ons, Content Studio and AI Ops by Maison Null, with starting prices in SGD.">
   <section class="banner">
     <div class="wrap">
       <h1>Services and prices</h1>
-      <p class="lede">Three practices, one studio. Every project is designed before anything is built or printed, and quoted in writing, in Singapore dollars, before work begins.</p>
+      <p class="lede">An AI studio for restaurants, in four practices. Every price is a starting point in Singapore dollars, before GST, and every project is quoted in writing before work begins.</p>
       <ul class="index">
         {practices.map((p) => (
           <li><a href={p.link ? `${base}${p.link}` : `#${p.id}`}><span class="ix-n">{p.name}</span><span class="ix-p">{p.price}</span></a></li>
@@ -28,38 +28,13 @@ const steps = [
       <div class="wrap founding-inner">
         <p class="f-tag">Founding commissions</p>
         <div>
-          <h2>{founding.discount} for the first {founding.slots} clients.</h2>
-          <p>The house is new, so the first {founding.slots} commissions are discounted, {founding.terms}. Same scope, same care, lower price.</p>
+          <h2>{founding.discount} setup for the first {founding.slots} restaurants.</h2>
+          <p>The house is new, so the first {founding.slots} restaurants get 30% off the ordering setup, {founding.terms}. Same scope, same care, lower price.</p>
         </div>
         <a class="btn solid" href={`${base}/contact/`}>Claim a founding spot</a>
       </div>
     </section>
   )}
-
-  {practices.filter((p) => p.tiers.length).map((p) => (
-    <section class="section practice" id={p.id}>
-      <div class="wrap pr-grid">
-        <div class="pr-head">
-          <h2>{p.name}</h2>
-          <p class="pr-sum">{p.summary}</p>
-        </div>
-        <ul class="board">
-          {p.tiers.map((c) => (
-            <li class="item">
-              <div class="item-head">
-                <h3>{c.name}</h3>
-                <span class="dots" aria-hidden="true"></span>
-                <span class="price">{c.price}</span>
-              </div>
-              <p class="sum">{c.summary}</p>
-              <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
-              {c.time && <p class="time">{c.time}</p>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  ))}
 
   <section class="section practice" id="ordering">
     <div class="wrap pr-grid">
@@ -82,6 +57,44 @@ const steps = [
         </ul>
         <a class="btn" href={`${base}/ordering/`}>See what each package includes</a>
       </div>
+    </div>
+  </section>
+
+  {practices.filter((p) => p.tiers.length).map((p) => (
+    <section class="section practice" id={p.id}>
+      <div class="wrap pr-grid">
+        <div class="pr-head">
+          <h2>{p.name}</h2>
+          <p class="pr-sum">{p.summary}</p>
+        </div>
+        <ul class="board">
+          {p.tiers.map((c) => (
+            <li class="item">
+              <div class="item-head">
+                <h3>{c.name}</h3>
+                <span class="dots" aria-hidden="true"></span>
+                <span class="price">{c.price}</span>
+              </div>
+              <p class="sum">{c.summary}</p>
+              <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
+              {c.time && <p class="time">{c.time}</p>}
+            </li>
+          ))}
+          {p.id === 'ai' && aiFounding.enabled && <li class="item ai-offer"><p>{aiFounding.text}</p><a class="textlink" href={`${base}/contact/`}>Claim a founding spot</a></li>}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section rules" id="house-rules">
+    <div class="wrap pr-grid">
+      <div class="pr-head">
+        <h2>House rules</h2>
+        <p class="pr-sum">How the studio uses AI. Written into every contract.</p>
+      </div>
+      <dl class="roles">
+        {houseRules.map((r) => (<div><dt>{r.name}</dt><dd>{r.text}</dd></div>))}
+      </dl>
     </div>
   </section>
 
@@ -194,6 +207,9 @@ const steps = [
   .item-head h3{font-size:clamp(1.7rem,3vw,2.2rem)}
   .practice .btn{margin-top:1.6rem}
   .ways{background:var(--paper);border-block:1px solid var(--line)}
+  .ai-offer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.6rem 1.5rem}
+  .ai-offer p{margin:0;max-width:54ch;font-weight:500}
+  .rules{border-top:1px solid var(--line)}
   .ways-grid{list-style:none;margin:2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem clamp(2rem,4vw,3rem)}
   .ways-grid li{border-top:1px solid var(--ink);padding-top:1rem}
   .ways-grid h3{font-size:1.6rem}

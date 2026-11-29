@@ -11,7 +11,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Maison Null is a design house in Singapore. It designs brands, events, websites and apps, and builds the digital ones properly.',
+  description = 'Maison Null is an AI studio in Singapore for restaurants: commission-free ordering, AI that answers guests and brings regulars back, and content made from real food.',
   current = '',
   fonts,
 } = Astro.props;
@@ -19,8 +19,9 @@ const {
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const fullTitle = title ? `${title} | ${studio.name}` : studio.name;
 const links = [
-  { href: '/work/', label: 'Samples', key: 'work' },
+  { href: '/ordering/', label: 'Ordering', key: 'ordering' },
   { href: '/commissions/', label: 'Services', key: 'commissions' },
+  { href: '/work/', label: 'Work', key: 'work' },
   { href: '/studio/', label: 'Studio', key: 'studio' },
 ];
 const cta = { href: '/contact/', label: 'Start a project', key: 'contact' };
@@ -67,7 +68,7 @@ const cta = { href: '/contact/', label: 'Start a project', key: 'contact' };
   <main id="main"><slot /></main>
   <footer class="site-foot">
     <div class="wrap foot-row">
-      <p>A design house in Singapore. Interfaces first, built properly underneath.</p>
+      <div><p>An AI studio for restaurants, in Singapore. Good food deserves good machinery.</p><p class="credit">Paintings: Willem Claesz Heda, <i>Still Life with Oysters, a Silver Tazza, and Glassware</i> (1635), and Willem Kalf, <i>Still Life with Fruit, Glassware, and a Wanli Bowl</i> (1659). The Metropolitan Museum of Art, public domain.</p></div>
       <nav class="nav" aria-label="Footer">
         {[...links, cta].map((l) => <a href={`${base}${l.href}`}>{l.label}</a>)}
       </nav>
