@@ -81,16 +81,16 @@ const steps = [
 ];
 ---
 <Base current="home" description="Maison Null is an AI studio in Singapore for restaurants: commission-free ordering, AI that answers guests and brings regulars back, and content made from your real food.">
-  <!-- Hero: a 1635 banquet, printed in cobalt and torn open -->
+  <!-- Hero: real food, printed in cobalt and torn open -->
   <section class="hx" data-hero>
     <div class="wrap">
       <div class="hx-frame" data-frame>
-        <img class="hx-print" src={`${base}/art/heda-halftone.png`} width="2400" height="1484" alt="" fetchpriority="high" />
+        <img class="hx-print" src={`${base}/art/noodles-halftone.png`} width="2400" height="1677" alt="" fetchpriority="high" />
         <div class="tear" aria-hidden="true">
           <div class="tear-rim" data-rim></div>
-          <div class="tear-hole" data-hole><img src={`${base}/art/heda.webp`} width="1800" height="1113" alt="" /></div>
+          <div class="tear-hole" data-hole><img src={`${base}/art/noodles.webp`} width="1800" height="1258" alt="" /></div>
         </div>
-        <p class="placard"><span>Still Life with Oysters</span> Willem Claesz Heda, 1635</p>
+        <p class="placard"><span>Tonight, table 7</span> Photo: Son Tung Tran, Pexels</p>
 
         <div class="card c-chat" aria-hidden="true">
           <p class="c-tag"><i></i>AI concierge · WhatsApp</p>
@@ -101,8 +101,8 @@ const steps = [
         <div class="card c-ticket" aria-hidden="true">
           <p class="c-tag">Table 7 · 7:42pm</p>
           <ul>
-            <li><span>2 × Oysters, half dozen</span><b>S$56</b></li>
-            <li><span>1 × Lemon tart</span><b>S$14</b></li>
+            <li><span>2 × Beef noodle soup</span><b>S$19.00</b></li>
+            <li><span>2 × Iced lime tea</span><b>S$6.40</b></li>
           </ul>
           <p class="paid"><i></i>Paid by PayNow, into your account</p>
         </div>
@@ -183,14 +183,14 @@ const steps = [
       </div>
 
       <div class="tx-art">
-        <img class="tx-print" src={`${base}/art/kalf-halftone.png`} width="1400" height="1037" alt="" loading="lazy" />
-        <p class="placard"><span>Still Life with Fruit and a Wanli Bowl</span> Willem Kalf, 1659</p>
+        <img class="tx-print" src={`${base}/art/chickenrice-halftone.png`} width="1400" height="1050" alt="" loading="lazy" />
+        <p class="placard"><span>Hainanese chicken rice</span> Photo: Yafie Agha, Pexels</p>
         <div class="tx-cards" aria-hidden="true">
           <div class="card tc" data-for="ordering">
             <p class="c-tag">Kitchen screen · 3 open</p>
             <ul class="tickets">
-              <li><b>T7</b><span>Oysters ×2, Lemon tart</span><em>new</em></li>
-              <li><b>T3</b><span>Roast chicken, Fries</span><em>4 min</em></li>
+              <li><b>T7</b><span>Beef noodle soup ×2</span><em>new</em></li>
+              <li><b>T3</b><span>Chicken rice ×2, Soup</span><em>4 min</em></li>
               <li><b>#118</b><span>Pickup · Laksa ×2</span><em>9 min</em></li>
             </ul>
           </div>
@@ -317,7 +317,7 @@ const steps = [
     const jag = Array.from({ length: N }, () => rand());       // the hole's own fibres
     const lip = Array.from({ length: N }, () => rand());       // the paper lip, torn a little differently
     const small = () => frame.clientWidth < 640;
-    const home = () => ({ x: frame.clientWidth * (small() ? 0.5 : 0.36), y: frame.clientHeight * (small() ? 0.52 : 0.64) });
+    const home = () => ({ x: frame.clientWidth * 0.5, y: frame.clientHeight * (small() ? 0.5 : 0.55) });
     let pos = home(), target = home(), size = reduce ? 1 : 0, raf = 0;
     const radius = () => Math.min(frame.clientWidth, frame.clientHeight) * (frame.clientWidth < 640 ? 0.3 : 0.23);
     const poly = (r: number, edge: number[], spread: number, grow: number) => {
@@ -390,9 +390,9 @@ const steps = [
   /* ---------- hero ---------- */
   .hx{padding:clamp(.75rem,2vw,1.5rem) 0 clamp(3.5rem,7vw,6rem)}
   .hx-frame{position:relative;height:clamp(28rem,74vh,48rem);border-radius:18px;overflow:hidden;background:var(--cobalt);isolation:isolate}
-  .hx-print,.tear-hole img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 72%}
+  .hx-print,.tear-hole img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
   .tear{position:absolute;inset:0;filter:drop-shadow(0 10px 18px rgba(10,14,60,.45))}
-  .tear-rim,.tear-hole{position:absolute;inset:0;clip-path:circle(0 at 36% 64%)}
+  .tear-rim,.tear-hole{position:absolute;inset:0;clip-path:circle(0 at 48% 55%)}
   .tear-rim{background:#F1EFE7;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.4px);background-size:4px 4px}
   .tear-hole{overflow:hidden}
   .placard{position:absolute;left:1rem;top:1rem;z-index:3;margin:0;padding:.45rem .7rem;background:rgba(244,244,241,.94);border-radius:6px;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:var(--ink-soft)}
@@ -467,7 +467,7 @@ const steps = [
   .tx-points dt{display:flex;align-items:center;gap:.55rem;font-weight:500}
   .tx-points dt::before{content:'';width:.55rem;height:.55rem;border:1.5px solid var(--cobalt);border-radius:50%}
   .tx-points dd{margin:.2rem 0 0 1.1rem;font-size:.92rem;color:var(--ink-soft)}
-  .tx-art{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1400/1037;background:var(--cobalt)}
+  .tx-art{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1400/1050;background:var(--cobalt)}
   .tx-print{width:100%;height:100%;object-fit:cover}
   .tx-art .placard{top:auto;bottom:1rem}
   .tx-cards .card{right:clamp(1rem,3vw,2rem);top:clamp(1rem,3vw,2rem);width:min(20rem,62%)}
