@@ -1,6 +1,6 @@
 ---
 // The studio's page opener: a cobalt halftone proof with the page title pinned on a paper card.
-// Same print as the home page hero, cropped, so every studio page reads as part of one set.
+// The same screens as the home page hero, printed quieter, so every studio page reads as part of one set.
 interface Props {
   title: string;
   tag: string;                       // mono label above the title
@@ -10,8 +10,9 @@ interface Props {
 }
 const { title, tag, art = 'screens', pos = '50% 50%', note = 'Supergreen concept · unofficial, by Maison Null' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const src = art === 'menu' ? `${base}/art/menu-halftone.png` : `${base}/art/screens-halftone.png`;
-const [w, h] = art === 'menu' ? [1400, 1050] : [2400, 1320];
+// A calmer print than the home hero: paler, smaller dots that fade out behind the title card.
+const src = art === 'menu' ? `${base}/art/calm-menu.png` : `${base}/art/calm-screens.png`;
+const [w, h] = art === 'menu' ? [2400, 1800] : [2400, 1320];
 ---
 <section class="pb">
   <div class="wrap">
