@@ -1,46 +1,237 @@
 ---
+// The gallery: the house's own projects, shown in the studio's original design-house room.
+// The rest of the site is the AI studio; this page is deliberately quieter, so the work brings the colour.
 import Base from '../../layouts/Base.astro';
 import Device from '../../components/Device.astro';
 import { getCollection } from 'astro:content';
 import { samples } from '../../data/samples';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const TS = samples['taste-suite'].hero, GL = samples['glowline'].phone;
+
+const backOfHouse = [
+  { name: 'Built by the same hands', text: 'Nothing gets lost between the mockup and the live product, because the person who designed it builds it.' },
+  { name: 'Fast and accessible', text: 'Quick on an old phone and a slow connection, usable by keyboard and screen reader, readable contrast throughout.' },
+  { name: 'AI with a supervisor', text: 'Models suggest and draft. Plain, tested code checks anything involving money, dates or amounts.' },
+  { name: 'Yours to keep', text: 'Domain, hosting and code are set up in your name from the first day.' },
+];
 ---
-<Base title="Samples" current="work" description="Interface design samples by Maison Null: real screens, palettes and typefaces.">
-  <section class="banner">
+<Base title="Projects" current="work" room="gallery" description="The gallery: products designed and built by Maison Null, with their screens, palettes and typefaces.">
+  <section class="hero" data-hero>
+    <div class="wrap hero-top">
+      <p class="g-tag">The gallery · designed and built in the house</p>
+      <h1>Interfaces worth using,<br class="br" /> built properly underneath.</h1>
+      <div class="hero-side">
+        <p class="lede">Before the AI, and still underneath it: the house designs and builds digital products. Three are its own, and two are unsolicited redesigns of Singapore favourites. None is client work.</p>
+        <div class="btns">
+          <a class="btn solid" href="#samples">See the projects</a>
+          <a class="btn" href={`${base}/`}>Back to the studio</a>
+        </div>
+      </div>
+    </div>
     <div class="wrap">
-      <h1>Samples</h1>
-      <p class="lede">Three products built by the studio and two unsolicited redesigns of real brands, all designed and built in the house as examples of what can be made for you. None is client work, and the redesigns are not affiliated with the brands they reimagine. Each comes with its design system and the decision that shaped it.</p>
+      <div class="track" data-track>
+        <div class="stage">
+          <Device kind="browser" class="st-main" src={TS.src} w={TS.w} h={TS.h} mode="scroll" eager
+            alt="Taste Suite: a black and lime landing page headed Your feed is your portfolio, with two designers' taste files below." />
+          <Device kind="phone" class="st-phone" src={GL.src} w={GL.w} h={GL.h} mode="scroll" eager top={samples['glowline'].top}
+            alt="Glowline on a phone: a skincare product's verdict from six weeks of skin check-ins." />
+        </div>
+      </div>
+      <div class="st-caps">
+        <p><a href={`${base}/work/taste-suite/`}>Taste Suite</a>, the LinkedIn for designers</p>
+        <p><a href={`${base}/work/glowline/`}>Glowline</a>, a skincare results tracker</p>
+      </div>
     </div>
   </section>
-  <section class="wrap list">
-    {work.map((p) => {
+
+  <section class="samples" id="samples">
+    <div class="wrap s-head">
+      <h2>Selected projects</h2>
+      <p>Each one with its colours, its typefaces and the decision that shaped it. The redesigns are not affiliated with the brands they reimagine. Hover over a screen, or tab to it, to scroll through the whole page.</p>
+    </div>
+
+    {work.map((p, i) => {
       const s = samples[p.id];
       return (
-        <a class="tile" href={`${base}/work/${p.id}/`} style={`--tint:${s.tint}`}>
-          <span class="t-room">
-            <Device kind="browser" src={`${s.hero.src}-top`} w={2000} h={1250} alt="" />
-          </span>
-          <span class="t-body">
-            <span class="t-title">{p.data.title}</span>
-            <span class="t-sum">{p.data.summary}</span>
-            <span class="t-meta">{p.data.kind}. {p.data.sector}</span>
-          </span>
-        </a>
+        <article class="sample" style={`--tint:${s.tint}`}>
+          <div class="wrap sample-head">
+            <h3 class="sample-title"><span class="s-no">{String(i + 1).padStart(2, '0')}</span><a href={`${base}/work/${p.id}/`}>{p.data.title}</a></h3>
+            <div class="sample-text">
+              <p class="sample-sum">{p.data.summary}</p>
+              <dl class="placard-data">
+                <dt>Type</dt><dd>{p.data.kind}</dd>
+                <dt>Designed for</dt><dd>{p.data.sector}</dd>
+              </dl>
+              <a class="textlink" href={`${base}/work/${p.id}/`}>Read the case study</a>
+              {p.data.live && <a class="textlink" href={p.data.live} target="_blank" rel="noopener">{p.data.brand ? 'Open the live concept' : 'Open the live app'}</a>}
+            </div>
+          </div>
+          <div class="wrap">
+            <div class="room room-split">
+              <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" alt={`${p.data.title}${p.data.brand ? ' concept' : ''}: ${s.hero.caption}`} />
+              <Device kind="phone" src={s.phone.src} w={s.phone.w} h={s.phone.h} mode="hover" top={s.top} alt={`${p.data.title}${p.data.brand ? ' concept' : ''} on a phone: ${s.phone.caption}`} />
+            </div>
+            <div class="paint" aria-label={`${p.data.title} colour palette`}>
+              {s.palette.map((c) => (
+                <div class="chip">
+                  <span class="chip-c" style={`background:${c.hex}`}></span>
+                  <span class="chip-n">{c.name}</span>
+                  <span class="chip-h">{c.hex}</span>
+                </div>
+              ))}
+              <p class="faces">Set in {s.faces.map((f) => f.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+            </div>
+          </div>
+        </article>
       );
     })}
   </section>
+
+  <section class="boh">
+    <div class="wrap boh-grid">
+      <div>
+        <h2>Back of house</h2>
+        <p class="boh-lede">Design leads. The engineering behind it is quiet, careful and done properly, so the interface you approved is the one that ships.</p>
+      </div>
+      <dl class="boh-list">
+        {backOfHouse.map((b) => (<div><dt>{b.name}</dt><dd>{b.text}</dd></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- The way back: the gallery's last wall is the studio's cobalt print -->
+  <section class="exit">
+    <div class="wrap">
+      <a class="exit-door" href={`${base}/`}>
+        <img src={`${base}/art/screens-halftone.png`} width="2400" height="1320" alt="" loading="lazy" />
+        <span class="exit-card">
+          <span class="exit-tag">Leaving the gallery</span>
+          <span class="exit-h">The same hands, now building for restaurants.</span>
+          <span class="exit-go">Back to the studio</span>
+        </span>
+      </a>
+    </div>
+  </section>
 </Base>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => document.querySelector('[data-hero]')?.classList.add('in'));
+
+  // The hero screens scroll with the page. On wide screens the stage pins while the visitor
+  // scrolls through a taller track, and the motion eases so the pages can be read as they pass.
+  const track = document.querySelector<HTMLElement>('[data-track]');
+  const live = [...document.querySelectorAll<HTMLElement>('.hero [data-mode="scroll"] .screen')];
+  if (track && live.length && !reduce) {
+    const state = live.map(() => ({ cur: 0, target: 0 }));
+    let running = false;
+    const progress = () => {
+      const r = track.getBoundingClientRect();
+      const pinned = getComputedStyle(track).getPropertyValue('--pinned').trim() === '1';
+      if (pinned) return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      return Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / (r.height + innerHeight * 0.6)));
+    };
+    const frame = () => {
+      const t = progress();
+      let moving = false;
+      live.forEach((el, i) => {
+        const img = el.querySelector('img');
+        if (!img) return;
+        const view = el.clientHeight;
+        const travel = Math.min(Math.max(0, img.clientHeight - view), view * 3.2);
+        const st = state[i];
+        st.target = -t * travel;
+        st.cur += (st.target - st.cur) * 0.09;
+        if (Math.abs(st.target - st.cur) > 0.3) moving = true; else st.cur = st.target;
+        el.style.setProperty('--y', st.cur.toFixed(1) + 'px');
+      });
+      running = moving;
+      if (moving) requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); kick();
+  }
+</script>
+
 <style>
-  .list{display:grid;gap:clamp(3rem,7vw,6rem);padding-bottom:clamp(4rem,9vw,7rem)}
-  .tile{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem clamp(2rem,5vw,4.5rem);align-items:end;text-decoration:none}
-  .t-room{display:block;background:var(--tint);border-radius:24px;padding:clamp(1rem,4vw,3.5rem)}
-  .t-room :global(.device){transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-  .tile:hover .t-room :global(.device){transform:translateY(-6px)}
-  .t-body{display:flex;flex-direction:column;gap:.8rem}
-  .t-title{font-family:var(--serif);font-size:clamp(3rem,7vw,6rem);line-height:.9;letter-spacing:-.02em}
-  .tile:hover .t-title{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--cobalt);text-underline-offset:.1em}
-  .t-sum{max-width:40ch}
-  .t-meta{font-size:.9rem;color:var(--ink-soft)}
-  @media (max-width:860px){.tile{grid-template-columns:1fr}}
+  .g-tag{margin:0 0 1.4rem;font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
+  .g-tag::before{content:'';display:inline-block;width:.5rem;height:.5rem;margin-right:.6rem;border:1.5px solid var(--ink);border-radius:1px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:clamp(2.5rem,6vw,5rem) 0 clamp(3rem,7vw,6rem);overflow:clip}
+  .track{--pinned:0}
+  @media (min-width:900px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+    .track{--pinned:1;height:270vh}
+    .track .stage{position:sticky;top:max(5.5rem,calc(50vh - 22rem))}
+  }
+  .hero h1{font-size:clamp(3rem,6.9vw,7rem);line-height:.94}
+  @media (max-width:760px){.hero h1 .br{display:none}}
+  .hero-side{display:flex;justify-content:space-between;align-items:flex-end;gap:1.2rem 3rem;flex-wrap:wrap;margin-top:clamp(1.4rem,3vw,2.2rem)}
+  .hero-side .lede{margin:0}
+  .hero-side .btns{margin:0}
+  .stage{position:relative;margin-top:clamp(2.5rem,5vw,4rem);padding-right:clamp(3rem,13vw,13rem)}
+  .stage :global(.st-phone){position:absolute;right:0;bottom:clamp(-3rem,-4vw,-1.5rem);width:clamp(9rem,21%,17.5rem)}
+  .st-caps{display:flex;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;margin-top:clamp(4rem,7vw,5.5rem);font-size:.92rem;color:var(--ink-soft)}
+  .st-caps p{margin:0}
+  .st-caps a{color:var(--ink)}
+  .stage{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1) .15s,transform 1.2s cubic-bezier(.2,.7,.2,1) .15s}
+  .hero.in .stage{opacity:1;transform:none}
+
+  /* ---------- projects ---------- */
+  .samples{padding:clamp(3.5rem,8vw,6.5rem) 0 clamp(2rem,4vw,3rem);border-top:1px solid var(--line)}
+  .s-head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2.5rem,5vw,4rem)}
+  .s-head p{margin:0;color:var(--ink-soft);max-width:40ch}
+  .sample{margin-bottom:clamp(4.5rem,9vw,8rem)}
+  .sample-head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:1.8rem}
+  .sample-title{font-size:clamp(3.4rem,10vw,9.5rem);line-height:.86;letter-spacing:-.025em}
+  .s-no{display:block;font-family:var(--mono);font-size:.8rem;letter-spacing:0;color:var(--ink-soft);margin-bottom:.8rem}
+  .sample-title a{text-decoration:none}
+  .sample-title a:hover{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--cobalt)}
+  .sample-sum{margin:0 0 1rem;max-width:42ch}
+  .sample-text .placard-data{margin-bottom:1.2rem;font-size:.9rem}
+  .sample-text .textlink + .textlink{margin-left:1.5rem}
+  .room{background:var(--tint);border-radius:24px;padding:clamp(1.25rem,4vw,3.5rem)}
+  .room-split{display:grid;grid-template-columns:minmax(0,1fr) clamp(8.5rem,21%,16rem);gap:clamp(1rem,3vw,2.5rem);align-items:center}
+  .paint{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin-top:1.25rem;font-size:.82rem}
+  .chip{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+  .chip-c{display:block;height:3.4rem;border-radius:3px;margin-bottom:.45rem;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .chip-n{font-weight:500}
+  .chip-h{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .faces{grid-column:1 / -1;margin:.9rem 0 0;color:var(--ink-soft)}
+
+  /* ---------- back of house ---------- */
+  .boh{padding:clamp(4rem,9vw,7rem) 0;border-top:1px solid var(--line)}
+  .boh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2.5rem clamp(2.5rem,6vw,6rem)}
+  .boh-lede{margin:1.2rem 0 0;max-width:36ch;color:var(--ink-soft);font-size:1.15rem}
+  .boh-list{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}
+  .boh-list div{border-top:1px solid var(--line);padding-top:1rem}
+  .boh-list dt{font-weight:600;margin-bottom:.35rem}
+  .boh-list dd{margin:0;color:var(--ink-soft);font-size:.98rem}
+
+  /* ---------- exit ---------- */
+  .exit{padding:0 0 clamp(4rem,8vw,6rem)}
+  .exit-door{position:relative;display:flex;align-items:flex-end;min-height:clamp(18rem,40vh,24rem);padding:clamp(1rem,3vw,2rem);border-radius:18px;overflow:hidden;background:var(--cobalt);text-decoration:none;color:var(--ink)}
+  .exit-door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .exit-door:hover img{transform:scale(1.04)}
+  .exit-card{position:relative;display:flex;flex-direction:column;gap:.7rem;max-width:30rem;background:var(--paper);border-radius:12px;padding:clamp(1.2rem,3vw,2rem);box-shadow:0 30px 60px -24px rgba(10,14,60,.6)}
+  .exit-tag{font-family:var(--mono);font-size:.75rem;color:var(--cobalt)}
+  .exit-h{font-family:var(--serif);font-size:clamp(2rem,3.6vw,3rem);line-height:1}
+  .exit-go{font-weight:500;text-decoration:underline;text-decoration-color:var(--cobalt);text-underline-offset:.24em}
+
+  @media (max-width:960px){
+    .s-head,.sample-head,.boh-grid{grid-template-columns:1fr}
+    .paint{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1rem}
+  }
+  @media (max-width:640px){
+    .stage{padding-right:0;padding-bottom:5.5rem}
+    .stage :global(.st-phone){width:36%;bottom:0}
+    .st-caps{margin-top:1.5rem}
+    .room-split{grid-template-columns:1fr}
+    .room-split :global(.device.phone){width:62%;justify-self:center}
+    .boh-list{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .stage{opacity:1;transform:none;transition:none}
+  }
 </style>

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import BriefFrame from '../components/BriefFrame.astro';
-import Device from '../components/Device.astro';
 import { getCollection } from 'astro:content';
 import { samples } from '../data/samples';
 import { studio } from '../config';
@@ -233,38 +232,36 @@ const steps = [
     </div>
   </section>
 
-  <!-- Samples: proof that the house builds what it sells -->
-  <section class="samples" id="samples">
-    <div class="wrap s-head">
-      <h2>Built in the house</h2>
-      <p>Three products built by the studio, and two unsolicited redesigns of real Singapore favourites, one of them an ordering site. None is client work. Hover over a screen, or tab to it, to scroll through the whole page.</p>
+  <!-- The door to the gallery: the projects live in their own room, in the original design-house look.
+       Here they are printed as cobalt proofs, and turn to full colour under the pointer. -->
+  <section class="door" id="samples">
+    <div class="wrap">
+      <div class="door-head">
+        <div>
+          <p class="eyebrow">The gallery</p>
+          <h2>Built in the house.</h2>
+        </div>
+        <div class="door-side">
+          <p>Three products built by the studio and two unsolicited redesigns of Singapore favourites, one of them an ordering site. They hang in their own room, in full colour, with their palettes and typefaces. None is client work.</p>
+          <a class="btn solid" href={`${base}/work/`}>Enter the gallery</a>
+        </div>
+      </div>
+      <ul class="door-row">
+        {work.map((p, i) => {
+          const s = samples[p.id];
+          return (
+            <li>
+              <a href={`${base}/work/${p.id}/`}>
+                <span class="d-shot" style={`--tint:${s.tint}`}><img src={`${base}/samples/${s.hero.src}-top.webp`} width="2000" height="1250" alt="" loading="lazy" decoding="async" /></span>
+                <span class="d-no">{String(i + 1).padStart(2, '0')}</span>
+                <span class="d-name">{p.data.title}</span>
+                <span class="d-kind">{p.data.kind}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
-
-    {work.map((p) => {
-      const s = samples[p.id];
-      return (
-        <article class="sample" style={`--tint:${s.tint}`}>
-          <div class="wrap sample-head">
-            <h3 class="sample-title"><a href={`${base}/work/${p.id}/`}>{p.data.title}</a></h3>
-            <div class="sample-text">
-              <p class="sample-sum">{p.data.summary}</p>
-              <dl class="placard-data">
-                <dt>Type</dt><dd>{p.data.kind}</dd>
-                <dt>Designed for</dt><dd>{p.data.sector}</dd>
-              </dl>
-              <a class="textlink" href={`${base}/work/${p.id}/`}>Read the case study</a>
-              {p.data.live && <a class="textlink" href={p.data.live} target="_blank" rel="noopener">{p.data.brand ? 'Open the live concept' : 'Open the live app'}</a>}
-            </div>
-          </div>
-          <div class="wrap">
-            <div class="room room-split">
-              <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" alt={`${p.data.title}${p.data.brand ? ' concept' : ''}: ${s.hero.caption}`} />
-              <Device kind="phone" src={s.phone.src} w={s.phone.w} h={s.phone.h} mode="hover" top={s.top} alt={`${p.data.title}${p.data.brand ? ' concept' : ''} on a phone: ${s.phone.caption}`} />
-            </div>
-          </div>
-        </article>
-      );
-    })}
   </section>
 
   <!-- One lead, a collective, four steps -->
@@ -503,20 +500,22 @@ const steps = [
   .btn.light{border-color:#fff;color:#fff}
   .btn.light:hover{background:#fff;color:var(--cobalt)}
 
-  /* ---------- samples ---------- */
-  .samples{padding:clamp(4.5rem,9vw,7.5rem) 0 clamp(2rem,4vw,3rem)}
-  .s-head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2.5rem,5vw,4rem)}
-  .s-head p{margin:0;color:var(--ink-soft);max-width:40ch}
-  .sample{margin-bottom:clamp(4.5rem,9vw,7rem)}
-  .sample-head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:1.8rem}
-  .sample-title{font-size:clamp(3.4rem,10vw,9.5rem);line-height:.86;letter-spacing:-.025em}
-  .sample-title a{text-decoration:none}
-  .sample-title a:hover{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--cobalt)}
-  .sample-sum{margin:0 0 1rem;max-width:42ch}
-  .sample-text .placard-data{margin-bottom:1.2rem;font-size:.9rem}
-  .sample-text .textlink + .textlink{margin-left:1.5rem}
-  .room{background:var(--tint);border-radius:24px;padding:clamp(1.25rem,4vw,3.5rem)}
-  .room-split{display:grid;grid-template-columns:minmax(0,1fr) clamp(8.5rem,21%,16rem);gap:clamp(1rem,3vw,2.5rem);align-items:center}
+  /* ---------- door to the gallery ---------- */
+  .door{padding:clamp(4.5rem,9vw,7.5rem) 0}
+  .door-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2.2rem,4vw,3.2rem)}
+  .door-head h2{font-size:clamp(3rem,7vw,6rem);line-height:.92}
+  .door-side p{margin:0 0 1.4rem;color:var(--ink-soft);max-width:44ch}
+  .door-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.75rem,1.5vw,1.25rem)}
+  .door-row a{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;text-decoration:none;color:inherit}
+  .d-shot{grid-column:1 / -1;position:relative;display:block;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--cobalt);margin-bottom:.9rem;isolation:isolate}
+  .d-shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:grayscale(1) contrast(1.35) brightness(1.15);mix-blend-mode:screen;opacity:.9;transition:filter .5s,opacity .5s}
+  .d-shot::after{content:'';position:absolute;inset:0;background:radial-gradient(var(--cobalt) 1.3px,transparent 1.8px) 0 0/5px 5px;opacity:.55;transition:opacity .5s;pointer-events:none}
+  .door-row a:hover .d-shot img,.door-row a:focus-visible .d-shot img{filter:none;mix-blend-mode:normal;opacity:1}
+  .door-row a:hover .d-shot::after,.door-row a:focus-visible .d-shot::after{opacity:0}
+  .d-no{font-family:var(--mono);font-size:.72rem;color:var(--cobalt);padding-top:.35rem}
+  .d-name{font-family:var(--serif);font-size:clamp(1.4rem,2vw,1.8rem);line-height:1.05}
+  .d-kind{grid-column:2;font-size:.85rem;color:var(--ink-soft);margin-top:.2rem}
+  .door-row a:hover .d-name{text-decoration:underline;text-decoration-color:var(--cobalt);text-decoration-thickness:2px;text-underline-offset:.12em}
 
   /* ---------- how ---------- */
   .how{padding:clamp(4rem,8vw,6.5rem) 0;border-top:1px solid var(--line)}
@@ -536,9 +535,10 @@ const steps = [
 
   /* ---------- responsive ---------- */
   @media (max-width:960px){
-    .menu-grid,.tx-grid,.how-grid,.s-head,.sample-head,.closing-grid,.rules-head{grid-template-columns:minmax(0,1fr)}
+    .menu-grid,.tx-grid,.how-grid,.door-head,.closing-grid,.rules-head{grid-template-columns:minmax(0,1fr)}
     .menu-head{position:static}
     .rules-list{grid-template-columns:1fr 1fr}
+    .door-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:720px){
     .hx-frame{height:clamp(26rem,78vh,36rem)}
@@ -554,8 +554,9 @@ const steps = [
     .m-price{white-space:normal}
     .tx-points,.rules-list,.steps{grid-template-columns:minmax(0,1fr)}
     .tx-cards .card{width:min(17rem,78%)}
-    .room-split{grid-template-columns:1fr}
-    .room-split :global(.device.phone){width:62%;justify-self:center}
+    .door-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter) * -1);padding:0 var(--gutter) .5rem;scrollbar-width:none}
+    .door-row::-webkit-scrollbar{display:none}
+    .door-row li{flex:0 0 62%;scroll-snap-align:start}
   }
   @media (prefers-reduced-motion:reduce){
     .strip-track{animation:none}

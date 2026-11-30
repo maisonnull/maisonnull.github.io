@@ -41,6 +41,13 @@ a:hover{text-decoration-color:var(--cobalt)}
 .nav a{text-decoration:none;font-size:.95rem;color:var(--ink-soft)}
 .nav a:hover,.nav a[aria-current="page"]{color:var(--ink)}
 .nav a[aria-current="page"]{text-decoration:underline;text-decoration-color:var(--cobalt)}
+/* The gallery link: a door to the other room, set apart from the studio links */
+.nav .nav-gallery{display:inline-flex;align-items:center;gap:.5rem;padding-left:clamp(1rem,2.4vw,2rem);border-left:1px solid var(--line);font-family:var(--mono);font-size:.82rem}
+.nav .nav-gallery::before{content:'';width:.5rem;height:.5rem;border:1.5px solid currentColor;border-radius:1px}
+.nav .nav-gallery[aria-current="page"]{text-decoration:none;color:var(--ink)}
+.nav .nav-gallery[aria-current="page"]::before{background:var(--ink)}
+.site-foot .nav .nav-gallery{border:0;padding:0}
+.room-tag{margin-right:auto;margin-left:-.4rem;padding:.25rem .5rem;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
 .nav .nav-cta{color:var(--wall);background:var(--ink);padding:.55rem 1rem;border-radius:999px}
 .nav .nav-cta:hover,.nav .nav-cta[aria-current="page"]{color:#fff;background:#000;text-decoration:none}
 

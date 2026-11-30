@@ -19,7 +19,7 @@ const s = samples[entry.id];
 const browsers = s.screens.filter((x) => x.kind === 'browser');
 const phones = [s.phone, ...s.screens.filter((x) => x.kind === 'phone')];
 ---
-<Base title={d.title} current="work" description={d.summary} fonts={s.fonts}>
+<Base title={d.title} current="work" room="gallery" description={d.summary} fonts={s.fonts}>
   <section class="cs-head">
     <div class="wrap">
       <a class="back" href={`${base}/work/`}>All samples</a>

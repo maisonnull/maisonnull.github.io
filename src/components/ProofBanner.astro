@@ -1,0 +1,40 @@
+---
+// The studio's page opener: a cobalt halftone proof with the page title pinned on a paper card.
+// Same print as the home page hero, cropped, so every studio page reads as part of one set.
+interface Props {
+  title: string;
+  tag: string;                       // mono label above the title
+  art?: 'screens' | 'menu';
+  pos?: string;                      // object-position for the print
+  note?: string;                     // small placard on the print
+}
+const { title, tag, art = 'screens', pos = '50% 50%', note = 'Supergreen concept · unofficial, by Maison Null' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const src = art === 'menu' ? `${base}/art/menu-halftone.png` : `${base}/art/screens-halftone.png`;
+const [w, h] = art === 'menu' ? [1400, 1050] : [2400, 1320];
+---
+<section class="pb">
+  <div class="wrap">
+    <div class="pb-frame">
+      <img class="pb-print" src={src} width={w} height={h} alt="" style={`object-position:${pos}`} />
+      <p class="pb-note">{note}</p>
+      <div class="pb-card">
+        <p class="pb-tag">{tag}</p>
+        <h1>{title}</h1>
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pb{padding:clamp(.75rem,2vw,1.5rem) 0 clamp(2.5rem,6vw,4.5rem)}
+  .pb-frame{position:relative;border-radius:18px;overflow:hidden;background:var(--cobalt);min-height:clamp(22rem,52vh,30rem);display:flex;align-items:flex-end;padding:clamp(1rem,3vw,2rem)}
+  .pb-print{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pb-note{position:absolute;right:1rem;top:1rem;margin:0;padding:.4rem .65rem;background:rgba(244,244,241,.94);border-radius:6px;font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)}
+  .pb-card{position:relative;background:var(--paper);border-radius:12px;padding:clamp(1.25rem,3vw,2.25rem);max-width:min(46rem,100%);box-shadow:0 1px 0 rgba(0,0,0,.04),0 30px 60px -24px rgba(10,14,60,.6)}
+  .pb-tag{margin:0 0 .9rem;font-family:var(--mono);font-size:.78rem;color:var(--cobalt)}
+  .pb-card h1{font-size:clamp(2.8rem,6.4vw,5.6rem);line-height:.94;max-width:14ch}
+  .pb-card :global(.lede){max-width:52ch}
+  @media (max-width:720px){.pb-note{display:none}.pb-frame{padding:10rem .75rem .75rem}}
+</style>

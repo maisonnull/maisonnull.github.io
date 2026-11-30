@@ -8,12 +8,15 @@ interface Props {
   current?: string;
   /** Extra Google Fonts families for this page, e.g. the typefaces shown in a case study. */
   fonts?: string;
+  /** Which room of the house: the AI studio (default) or the gallery of projects. */
+  room?: 'studio' | 'gallery';
 }
 const {
   title,
   description = 'Maison Null is an AI studio in Singapore for restaurants: commission-free ordering, AI that answers guests and brings regulars back, and content made from real food.',
   current = '',
   fonts,
+  room = 'studio',
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -21,9 +24,10 @@ const fullTitle = title ? `${title} | ${studio.name}` : studio.name;
 const links = [
   { href: '/ordering/', label: 'Ordering', key: 'ordering' },
   { href: '/commissions/', label: 'Services', key: 'commissions' },
-  { href: '/work/', label: 'Work', key: 'work' },
   { href: '/studio/', label: 'Studio', key: 'studio' },
 ];
+// The gallery is a separate room in the original design-house look, so it sits apart in the nav.
+const gallery = { href: '/work/', label: 'Projects', key: 'work' };
 const cta = { href: '/contact/', label: 'Start a project', key: 'contact' };
 ---
 <!doctype html>
@@ -52,15 +56,17 @@ const cta = { href: '/contact/', label: 'Start a project', key: 'contact' };
   {studio.goatcounter && <script is:inline data-goatcounter={`https://${studio.goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>}
   {fonts && <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />}
 </head>
-<body class={current === 'home' ? 'is-home' : undefined}>
+<body class:list={[current === 'home' && 'is-home', `room-${room}`]}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head">
     <div class="wrap">
       <a class="wordmark" href={`${base}/`}>Maison<code>null</code></a>
+      {room === 'gallery' && <span class="room-tag">Gallery</span>}
       <nav class="nav" aria-label="Main">
         {links.map((l) => (
           <a href={`${base}${l.href}`} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>
         ))}
+        <a class="nav-gallery" href={`${base}${gallery.href}`} aria-current={current === gallery.key ? 'page' : undefined}>{gallery.label}</a>
         <a class="nav-cta" href={`${base}${cta.href}`} aria-current={current === cta.key ? 'page' : undefined}>{cta.label}</a>
       </nav>
     </div>
@@ -70,7 +76,7 @@ const cta = { href: '/contact/', label: 'Start a project', key: 'contact' };
     <div class="wrap foot-row">
       <div><p>An AI studio for restaurants, in Singapore. Good food deserves good machinery.</p><p class="credit">Screens on the home page are from the studio's unsolicited Supergreen ordering concept. It is not affiliated with or endorsed by Supergreen.</p></div>
       <nav class="nav" aria-label="Footer">
-        {[...links, cta].map((l) => <a href={`${base}${l.href}`}>{l.label}</a>)}
+        {[...links, gallery, cta].map((l) => <a href={`${base}${l.href}`}>{l.label}</a>)}
       </nav>
     </div>
     <p class="foot-mark" aria-hidden="true">Maison<code>null</code></p>

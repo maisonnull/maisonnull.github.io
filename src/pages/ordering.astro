@@ -1,18 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProofBanner from '../components/ProofBanner.astro';
 import { ordering, founding, orderingFaq, practices, aiFounding } from '../commissions';
 const ai = practices.find((p) => p.id === 'ai')!;
 import { studio } from '../config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="Restaurant ordering" current="ordering" description="Online and table ordering for restaurants in Singapore, with payments into your own account and no commission on any order.">
-  <section class="banner">
-    <div class="wrap">
-      <a class="back" href={`${base}/commissions/`}>All services</a>
-      <h1>Restaurant ordering</h1>
+  <ProofBanner tag="Practice 01 · ordering" title="Restaurant ordering" art="screens" pos="20% 50%">
       <p class="lede">{ordering.summary} One fixed setup fee, one fixed monthly fee per outlet.</p>
-    </div>
-  </section>
+    <a class="back" href={`${base}/commissions/`}>All services</a>
+  </ProofBanner>
 
   <section class="section">
     <div class="wrap">
@@ -90,7 +88,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </section>
 </Base>
 <style>
-  .back{display:inline-block;margin-bottom:1.2rem;color:var(--ink-soft)}
+  .back{display:inline-block;margin-top:1.2rem;color:var(--ink-soft)}
   .packs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
   .pack{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.5rem}
   .pack h2{font-size:clamp(1.8rem,2.8vw,2.3rem)}

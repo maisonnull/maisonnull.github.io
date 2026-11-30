@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProofBanner from '../components/ProofBanner.astro';
 import { practices, waysToWork, collective, ordering, founding, aiFounding, houseRules, included, faq } from '../commissions';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const steps = [
@@ -11,17 +12,14 @@ const steps = [
 ];
 ---
 <Base title="Services" current="commissions" description="Restaurant ordering, AI Growth add-ons, Content Studio and AI Ops by Maison Null, with starting prices in SGD.">
-  <section class="banner">
-    <div class="wrap">
-      <h1>Services and prices</h1>
+  <ProofBanner tag="Services · four practices, fixed prices" title="Services and prices" art="menu" pos="50% 45%">
       <p class="lede">An AI studio for restaurants, in four practices. Every price is a starting point in Singapore dollars, before GST, and every project is quoted in writing before work begins.</p>
       <ul class="index">
         {practices.map((p) => (
           <li><a href={p.link ? `${base}${p.link}` : `#${p.id}`}><span class="ix-n">{p.name}</span><span class="ix-p">{p.price}</span></a></li>
         ))}
       </ul>
-    </div>
-  </section>
+    </ProofBanner>
 
   {founding.enabled && (
     <section class="founding" id="founding">
@@ -195,7 +193,7 @@ const steps = [
   .incl{margin:.9rem 0 0;padding-left:1.1rem;color:var(--ink-soft);columns:2;column-gap:2.5rem}
   .incl li{break-inside:avoid;margin-bottom:.3rem}
   .time{margin:.9rem 0 0;font-size:.95rem;color:var(--ink-soft)}
-  .index{list-style:none;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .index{list-style:none;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .index a{display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.25rem;background:var(--wall);text-decoration:none;height:100%}
   .index a:hover{background:var(--paper)}
   .ix-n{font-family:var(--serif);font-size:1.6rem;line-height:1.1}

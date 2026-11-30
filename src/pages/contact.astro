@@ -1,17 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProofBanner from '../components/ProofBanner.astro';
 import { studio } from '../config';
 const { tallyFormId, callLink } = studio;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const tallySrc = `https://tally.so/embed/${tallyFormId}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
 ---
 <Base title="Contact" current="contact" description="Start a project with Maison Null.">
-  <section class="banner">
-    <div class="wrap">
-      <h1>Start a project</h1>
-      <p class="lede">Tell us what you want to make, roughly when you need it, and what budget you have in mind. We reply within two working days.</p>
-    </div>
-  </section>
+  <ProofBanner tag="Contact · reply within two working days" title="Start a project" art="menu" pos="50% 30%">
+    <p class="lede">Tell us what you want to make, roughly when you need it, and what budget you have in mind. We reply within two working days.</p>
+  </ProofBanner>
 
   <section class="section">
     <div class="wrap contact">
