@@ -4,7 +4,7 @@ import BriefFrame from '../components/BriefFrame.astro';
 import { getCollection } from 'astro:content';
 import { samples } from '../data/samples';
 import { studio } from '../config';
-import { practices, collective, houseRules, aiFounding } from '../commissions';
+import { practices, houseRules, aiFounding } from '../commissions';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -18,58 +18,6 @@ const promises = [
   'No fake people',
   'Fixed prices, in writing',
   'PDPA-ready from day one',
-];
-
-// The tabbed section: one panel per thing a restaurant actually buys.
-const tabs = [
-  {
-    id: 'ordering',
-    label: 'Ordering',
-    title: 'Orders go straight to the kitchen.',
-    text: 'Guests order from the table or from home. Payments land in your own HitPay or Stripe account, and the kitchen screen shows every ticket as it arrives.',
-    points: [
-      ['Table QR', 'Order and pay from the seat'],
-      ['Pickup and delivery', 'Your own site, no app to install'],
-      ['Kitchen screen', 'Tickets in the order they came in'],
-      ['Owner dashboard', 'Sales by hour, item, table and outlet'],
-    ],
-  },
-  {
-    id: 'concierge',
-    label: 'Concierge',
-    title: 'Answers at 2am, from your own menu.',
-    text: 'The AI concierge handles the questions your staff answer twenty times a day, on WhatsApp and your website. It only knows what your live menu knows.',
-    points: [
-      ['Hours and prices', 'Always current, never guessed'],
-      ['Ordering links', 'From question to order in one tap'],
-      ['Bookings', 'Reservation and event enquiries'],
-      ['Hand-off', 'Allergens and complaints go to staff'],
-    ],
-  },
-  {
-    id: 'winback',
-    label: 'Win-back',
-    title: 'Bring the regulars back on a slow Tuesday.',
-    text: 'Your order history shows who has not been in for a while. Win-back campaigns reach only the guests who opted in, and the results show up in your dashboard.',
-    points: [
-      ['Lapsed guests', 'Found from real orders'],
-      ['Slow-day offers', 'Planned around your quiet hours'],
-      ['Opt-in only', 'Consent kept, in line with the PDPA'],
-      ['Reported', 'What went out and what came back'],
-    ],
-  },
-  {
-    id: 'content',
-    label: 'Content',
-    title: 'Your real dishes, made to travel.',
-    text: 'Menu photos and short videos made with AI from your own shots of the real food. The light and the background change. The dish never does.',
-    points: [
-      ['Menu Visual Kit', 'Up to 30 dishes, every size'],
-      ['Short-form video', 'Twelve clips from one shoot'],
-      ['Ad testing', 'Many versions, the best reshot for real'],
-      ['Labelled', 'AI disclosed wherever it could mislead'],
-    ],
-  },
 ];
 
 const steps = [
@@ -99,6 +47,18 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   <!-- Hero: the machinery, running. One guest question travels through concierge, order, kitchen and dashboard. -->
   <section class="hx" data-hero>
     <div class="wrap">
+      <div class="hx-copy">
+        <h1>Good food deserves good machinery.</h1>
+        <div class="hx-side">
+          <p class="eyebrow">An AI studio for restaurants · Singapore</p>
+          <p class="lede">Commission-free ordering, AI that answers guests and brings regulars back, and content made from the real food on the plate.</p>
+          <div class="btns">
+            <a class="btn solid" href={`${base}/contact/`}>Start with a sentence</a>
+            {studio.callLink && <a class="textlink" href={studio.callLink} target="_blank" rel="noopener" data-call>Or book a 15-minute call</a>}
+          </div>
+        </div>
+      </div>
+
       <div class="hx-frame mx" data-mx data-step="1" data-scenes={JSON.stringify(scenes)}>
         <p class="sr-only">A demo of one evening at a restaurant: a guest asks a question on WhatsApp, the AI concierge answers from the menu, the guest orders and pays into the restaurant's own account, the ticket reaches the kitchen screen, and the night's dashboard updates. No commission is taken.</p>
         <div class="mx-rail">
@@ -158,15 +118,6 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
         <p class="mx-note">Demo data. Your menu, your prices, your accounts.</p>
       </div>
 
-      <div class="hx-copy">
-        <p class="kicker"><span>An AI studio for restaurants</span><span>Singapore</span></p>
-        <h1>Good food deserves good machinery.</h1>
-        <p class="lede">Maison Null sets restaurants up with commission-free ordering, AI that answers guests and brings regulars back, and content made from the real food on the plate.</p>
-        <div class="btns">
-          <a class="btn solid" href={`${base}/contact/`}>Start with a sentence</a>
-          {studio.callLink && <a class="btn" href={studio.callLink} target="_blank" rel="noopener" data-call>Book a 15-minute call</a>}
-        </div>
-      </div>
     </div>
   </section>
 
@@ -181,80 +132,29 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
 
   <!-- The house menu: the four practices, printed like a menu card -->
   <section class="menu-sec">
-    <div class="wrap menu-grid">
-      <div class="menu-head">
-        <p class="eyebrow">The house menu</p>
-        <h2>Four courses, one kitchen.</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">The house menu</p>
+          <h2>Four courses, one kitchen.</h2>
+        </div>
+        <div>
         <p class="menu-lede">Start with ordering, add AI where it pays for itself, and let the content and the back office follow. Every price is a starting point, quoted in writing.</p>
         <a class="textlink" href={`${base}/commissions/`}>Every service and price</a>
+        </div>
       </div>
       <ol class="menu-card">
         {practices.map((p) => (
           <li>
             <a href={p.link ? `${base}${p.link}` : `${base}/commissions/#${p.id}`}>
               <span class="m-no">{p.no}</span>
-              <span class="m-line">
-                <span class="m-name">{p.name}</span>
-                <span class="m-dots" aria-hidden="true"></span>
-                <span class="m-price">{p.price}</span>
-              </span>
+              <span class="m-name">{p.name}</span>
+              <span class="m-price">{p.price}</span>
               <span class="m-sum">{p.summary}</span>
-              <span class="m-items">{p.items.join(' · ')}</span>
             </a>
           </li>
         ))}
       </ol>
-    </div>
-  </section>
-
-  <!-- Tabs: what each part does, one at a time -->
-  <section class="tx" data-tabs>
-    <div class="wrap tx-grid">
-      <div class="tx-copy">
-        <div class="tx-tabs" role="tablist" aria-label="What the studio sets up">
-          {tabs.map((t, i) => (
-            <button role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
-          ))}
-        </div>
-        {tabs.map((t, i) => (
-          <div class="tx-panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
-            <h2>{t.title}</h2>
-            <p>{t.text}</p>
-            <dl class="tx-points">
-              {t.points.map(([n, d]) => (<div><dt>{n}</dt><dd>{d}</dd></div>))}
-            </dl>
-          </div>
-        ))}
-      </div>
-
-      <div class="tx-art">
-        <img class="tx-print" src={`${base}/art/menu-halftone.png`} width="1400" height="1050" alt="" loading="lazy" />
-        <p class="placard"><span>The full menu</span> Supergreen concept · unofficial, by Maison Null</p>
-        <div class="tx-cards" aria-hidden="true">
-          <div class="card tc" data-for="ordering">
-            <p class="c-tag">Kitchen screen · 3 open</p>
-            <ul class="tickets">
-              <li><b>T7</b><span>Beef noodle soup ×2</span><em>new</em></li>
-              <li><b>T3</b><span>Chicken rice ×2, Soup</span><em>4 min</em></li>
-              <li><b>#118</b><span>Pickup · Laksa ×2</span><em>9 min</em></li>
-            </ul>
-          </div>
-          <div class="card tc" data-for="concierge" hidden>
-            <p class="c-tag"><i></i>AI concierge</p>
-            <p class="bub guest">Is the laksa very spicy? My son is 6.</p>
-            <p class="bub bot">It is medium. The kitchen can make it mild. For allergies, I will pass you to our staff.</p>
-          </div>
-          <div class="card tc" data-for="winback" hidden>
-            <p class="c-tag">Win-back · Tuesday</p>
-            <p class="wb-msg">We miss you. Dessert is on us with any main this Tuesday.</p>
-            <p class="wb-meta"><span>Sent to guests who opted in</span><span>Results in your dashboard</span></p>
-          </div>
-          <div class="card tc" data-for="content" hidden>
-            <p class="c-tag">Menu Visual Kit · dish 12 of 30</p>
-            <ul class="checks"><li>Light corrected</li><li>Background cleaned</li><li class="keep">Dish unchanged</li></ul>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -310,20 +210,6 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
     </div>
   </section>
 
-  <!-- One lead, a collective, four steps -->
-  <section class="how">
-    <div class="wrap how-grid">
-      <div>
-        <p class="eyebrow">How the house works</p>
-        <h2>One lead, and a collective behind it.</h2>
-        <p class="how-lede">{collective.lede}</p>
-      </div>
-      <ol class="steps">
-        {steps.map((s) => (<li><h3>{s.name}</h3><p>{s.text}</p></li>))}
-      </ol>
-    </div>
-  </section>
-
   <!-- Closing: write the brief -->
   <section class="closing">
     <div class="wrap closing-grid">
@@ -336,6 +222,11 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
         </div>
       </div>
       <BriefFrame />
+    </div>
+    <div class="wrap">
+      <ol class="steps" aria-label="How it works">
+        {steps.map((s) => (<li><h3>{s.name}</h3><p>{s.text}</p></li>))}
+      </ol>
     </div>
   </section>
 </Base>
@@ -432,40 +323,13 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
     }
   }
 
-  // Tabs: arrow keys move between them, and the card on the painting follows.
-  const tabsRoot = document.querySelector<HTMLElement>('[data-tabs]');
-  if (tabsRoot) {
-    const tabs = [...tabsRoot.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const cards = [...tabsRoot.querySelectorAll<HTMLElement>('.tc')];
-    const show = (t: HTMLButtonElement, focus = false) => {
-      tabs.forEach((x) => {
-        const on = x === t;
-        x.setAttribute('aria-selected', String(on));
-        x.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(x.getAttribute('aria-controls')!);
-        if (panel) panel.hidden = !on;
-      });
-      const id = t.id.replace('tab-', '');
-      cards.forEach((c) => (c.hidden = c.dataset.for !== id));
-      if (focus) t.focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(t));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
-        }
-      });
-    });
-  }
 </script>
 
 <style>
   .eyebrow{margin:0 0 1rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.02em;color:var(--cobalt)}
 
   /* ---------- hero ---------- */
-  .hx{padding:clamp(.75rem,2vw,1.5rem) 0 clamp(3.5rem,7vw,6rem)}
+  .hx{padding:0 0 clamp(2.5rem,5vw,4rem)}
   .hx-frame{position:relative;border-radius:18px;background:var(--cobalt);isolation:isolate;padding:clamp(1rem,2.4vw,2rem);color:#fff}
   .hx-frame::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(rgba(255,255,255,.16) 1.1px,transparent 1.5px) 0 0/9px 9px;mask-image:linear-gradient(160deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(160deg,#000,transparent 75%);pointer-events:none;z-index:-1}
   .mx-rail{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:clamp(1rem,2.4vw,1.8rem);font-family:var(--mono);font-size:.74rem}
@@ -488,9 +352,6 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   .st-h b{font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--cobalt)}
   .st-h span{margin-left:auto;font-family:var(--mono);font-size:.68rem;font-weight:400;color:var(--ink-soft);text-align:right}
   .st-chat{display:flex;flex-direction:column;justify-content:flex-end;height:12.5rem;overflow:hidden}
-  .card{position:absolute;z-index:4;background:#fff;border-radius:12px;padding:.9rem 1rem;box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 48px -20px rgba(10,14,60,.55);font-size:.86rem;line-height:1.4;color:var(--ink)}
-  .c-tag{display:flex;align-items:center;gap:.45rem;margin:0 0 .7rem;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
-  .c-tag i{width:.5rem;height:.5rem;border-radius:50%;background:#25B260;box-shadow:0 0 0 3px rgba(37,178,96,.18)}
   .bub,.st-chat :global(.bub){margin:.3rem 0;padding:.5rem .7rem;border-radius:12px;max-width:88%}
   .bub.guest,.st-chat :global(.bub.guest){background:var(--wall);margin-left:auto;border-bottom-right-radius:4px}
   .bub.bot,.st-chat :global(.bub.bot){background:var(--cobalt);color:#fff;margin-right:auto;border-bottom-left-radius:4px}
@@ -538,13 +399,11 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   @keyframes pop{from{opacity:0;transform:translateY(6px)}}
   @keyframes blink{50%{opacity:.35}}
 
-  .hx-copy{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(2.5rem,5vw,4rem)}
-  .kicker{display:inline-flex;margin:0;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:.74rem;overflow:hidden}
-  .kicker span{padding:.4rem .8rem}
-  .kicker span:first-child{background:var(--ink);color:var(--wall)}
-  .hx h1{margin-top:1.4rem;font-size:clamp(3rem,8vw,7.6rem);line-height:.92;max-width:12ch}
-  .hx .lede{margin-left:auto;margin-right:auto;max-width:48ch}
-  .hx .btns{justify-content:center}
+  .hx-copy{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.5rem clamp(2rem,5vw,5rem);align-items:end;margin:clamp(1.5rem,4vw,3.5rem) 0 clamp(2rem,4vw,3rem)}
+  .hx h1{font-size:clamp(3rem,7.2vw,7rem);line-height:.92;max-width:11ch}
+  .hx-side .eyebrow{margin:0 0 .9rem}
+  .hx-side .lede{margin:0;max-width:40ch}
+  .hx-side .btns{margin-top:1.6rem}
 
   /* ---------- promise strip ---------- */
   .strip{border-block:1px solid var(--line);background:var(--paper);overflow:hidden}
@@ -556,76 +415,43 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   .strip:hover .strip-track{animation-play-state:paused}
 
   /* ---------- house menu ---------- */
-  .menu-sec{padding:clamp(4.5rem,9vw,8rem) 0}
-  .menu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:3rem clamp(2.5rem,6vw,6rem);align-items:start}
-  .menu-head{position:sticky;top:6rem}
-  .menu-lede{margin:1.2rem 0 1.4rem;color:var(--ink-soft);max-width:36ch}
-  .menu-card{list-style:none;margin:0;padding:clamp(1.25rem,3vw,2.5rem) clamp(1.25rem,3vw,2.75rem);background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line)}
-  .menu-card li + li{border-top:1px solid var(--line)}
-  .menu-card a{display:grid;grid-template-columns:2.6rem 1fr;column-gap:.6rem;padding:1.6rem 0;text-decoration:none;color:inherit}
-  .m-no{grid-row:span 3;font-family:var(--mono);font-size:.8rem;color:var(--cobalt);padding-top:.7rem}
-  .m-line{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:.8rem}
-  .m-name{font-family:var(--serif);font-size:clamp(1.9rem,3.4vw,2.8rem);line-height:1}
-  .m-dots{border-bottom:2px dotted var(--ink-soft);transform:translateY(-.3em);opacity:.5}
-  .m-price{font-weight:600;font-size:.98rem;white-space:nowrap}
-  .m-sum{margin-top:.6rem;max-width:56ch}
-  .m-items{margin-top:.45rem;font-size:.9rem;color:var(--ink-soft)}
+  .menu-sec{padding:clamp(4rem,8vw,6.5rem) 0}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2rem,4vw,3rem)}
+  .sec-head h2,.door-head h2,.rules-head h2,.closing h2{font-size:clamp(2.8rem,6vw,5.2rem);line-height:.94}
+  .menu-lede{margin:0 0 1.2rem;color:var(--ink-soft);max-width:44ch}
+  .menu-card{list-style:none;margin:0;padding:clamp(.5rem,1.5vw,1rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line)}
+  .menu-card li{border-top:1px solid var(--line)}
+  .menu-card li:nth-child(-n+2){border-top:0}
+  .menu-card li:nth-child(odd){border-right:1px solid var(--line)}
+  .menu-card a{display:grid;grid-template-columns:2.4rem 1fr;column-gap:.4rem;height:100%;padding:clamp(1.25rem,2.5vw,2rem);text-decoration:none;color:inherit;transition:background .3s}
+  .m-no{grid-row:span 3;font-family:var(--mono);font-size:.8rem;color:var(--cobalt);padding-top:.6rem}
+  .m-name{font-family:var(--serif);font-size:clamp(1.9rem,3vw,2.6rem);line-height:1}
+  .m-price{margin-top:.5rem;font-family:var(--mono);font-size:.8rem;color:var(--cobalt)}
+  .m-sum{margin-top:.8rem;max-width:44ch;color:var(--ink-soft);font-size:.98rem}
+  .menu-card a:hover{background:#fff}
   .menu-card a:hover .m-name{color:var(--cobalt)}
 
-  /* ---------- tabs ---------- */
-  .tx{padding:0 0 clamp(4.5rem,9vw,8rem)}
-  .tx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3rem clamp(2.5rem,6vw,6rem);align-items:center}
-  .tx-tabs{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.3rem;background:var(--cobalt);border-radius:8px;margin-bottom:2.2rem}
-  .tx-tabs button{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.82);font:500 .92rem/1 var(--sans);padding:.7rem 1.1rem;border-radius:5px;cursor:pointer}
-  .tx-tabs button:hover{color:#fff}
-  .tx-tabs button[aria-selected="true"]{background:#fff;color:var(--ink)}
-  .tx-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  .tx-panel h2{max-width:14ch}
-  .tx-panel > p{margin:1.2rem 0 0;color:var(--ink-soft);max-width:44ch}
-  .tx-points{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 2rem;margin:2.4rem 0 0}
-  .tx-points dt{display:flex;align-items:center;gap:.55rem;font-weight:500}
-  .tx-points dt::before{content:'';width:.55rem;height:.55rem;border:1.5px solid var(--cobalt);border-radius:50%}
-  .tx-points dd{margin:.2rem 0 0 1.1rem;font-size:.92rem;color:var(--ink-soft)}
-  .tx-art{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1400/1050;background:var(--cobalt)}
-  .tx-print{width:100%;height:100%;object-fit:cover}
-  .tx-art .placard{top:auto;bottom:1rem}
-  .tx-cards .card{right:clamp(1rem,3vw,2rem);top:clamp(1rem,3vw,2rem);width:min(20rem,62%)}
-  .tickets{list-style:none;margin:0;padding:0}
-  .tickets li{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.6rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--wall)}
-  .tickets b{font-family:var(--mono);font-size:.78rem;font-weight:400;background:var(--wall);border-radius:4px;padding:.15rem .3rem;text-align:center}
-  .tickets em{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
-  .tickets li:first-child em{color:#fff;background:var(--cobalt);border-radius:4px;padding:.1rem .35rem}
-  .wb-msg{margin:0;padding:.8rem;border-radius:10px;background:var(--wall);font-family:var(--serif);font-size:1.3rem;line-height:1.15}
-  .wb-meta{display:flex;flex-direction:column;gap:.15rem;margin:.7rem 0 0;font-family:var(--mono);font-size:.66rem;color:var(--ink-soft)}
-  .checks{list-style:none;margin:0;padding:0}
-  .checks li{display:flex;align-items:center;gap:.55rem;padding:.4rem 0}
-  .checks li::before{content:'';width:.9rem;height:.9rem;border-radius:3px;background:var(--wall)}
-  .checks li.keep{font-weight:600;color:var(--cobalt)}
-  .checks li.keep::before{background:var(--cobalt)}
-
   /* ---------- house rules ---------- */
-  .rules{background:var(--cobalt);color:#fff;padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative;overflow:hidden}
+  .rules{background:var(--cobalt);color:#fff;padding:clamp(4rem,8vw,6rem) 0;position:relative;overflow:hidden}
   .rules::before{content:'';position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.14) 1.1px,transparent 1.5px) 0 0/9px 9px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
   .rules .wrap{position:relative}
   .rules .eyebrow{color:#C9CFFF}
   .rules-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 3rem;align-items:end}
   .rules-head .eyebrow{grid-column:1 / -1;margin:0}
-  .rules-head h2{font-size:clamp(3rem,7vw,6rem);line-height:.92}
   .rules-head p:last-child{margin:0;max-width:34ch;color:#DCE0FF;font-size:1.1rem}
-  .rules-list{list-style:none;counter-reset:r;margin:clamp(2.5rem,5vw,4rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4rem clamp(1.5rem,3vw,3rem)}
+  .rules-list{list-style:none;counter-reset:r;margin:clamp(2rem,4vw,3rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem clamp(1.5rem,3vw,3rem)}
   .rules-list li{counter-increment:r;border-top:1px solid rgba(255,255,255,.35);padding-top:1rem}
-  .rules-list li::before{content:counter(r,upper-roman);display:block;font-family:var(--serif);font-size:1.4rem;color:#C9CFFF;margin-bottom:.5rem}
-  .rules-list h3{font-size:clamp(1.6rem,2.3vw,2rem)}
+  .rules-list li::before{content:counter(r,upper-roman);display:block;font-family:var(--serif);font-size:1.1rem;color:#C9CFFF;margin-bottom:.3rem}
+  .rules-list h3{font-size:clamp(1.45rem,2vw,1.8rem)}
   .rules-list p{margin:.5rem 0 0;color:#DCE0FF;font-size:.98rem}
-  .offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem;margin-top:clamp(2.5rem,5vw,4rem);padding:1.3rem 1.5rem;border:1px solid rgba(255,255,255,.4);border-radius:12px}
+  .offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem;margin-top:clamp(2rem,4vw,3rem);padding:1.3rem 1.5rem;border:1px solid rgba(255,255,255,.4);border-radius:12px}
   .offer p{margin:0;max-width:62ch;font-size:1.02rem}
   .btn.light{border-color:#fff;color:#fff}
   .btn.light:hover{background:#fff;color:var(--cobalt)}
 
   /* ---------- door to the gallery ---------- */
-  .door{padding:clamp(4.5rem,9vw,7.5rem) 0}
+  .door{padding:clamp(4rem,8vw,6.5rem) 0}
   .door-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2.2rem,4vw,3.2rem)}
-  .door-head h2{font-size:clamp(3rem,7vw,6rem);line-height:.92}
   .door-side p{margin:0 0 1.4rem;color:var(--ink-soft);max-width:44ch}
   .door-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.75rem,1.5vw,1.25rem)}
   .door-row a{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;text-decoration:none;color:inherit}
@@ -639,26 +465,21 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   .d-kind{grid-column:2;font-size:.85rem;color:var(--ink-soft);margin-top:.2rem}
   .door-row a:hover .d-name{text-decoration:underline;text-decoration-color:var(--cobalt);text-decoration-thickness:2px;text-underline-offset:.12em}
 
-  /* ---------- how ---------- */
-  .how{padding:clamp(4rem,8vw,6.5rem) 0;border-top:1px solid var(--line)}
-  .how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2.5rem clamp(2.5rem,6vw,6rem)}
-  .how-lede{margin:1.2rem 0 0;color:var(--ink-soft);max-width:46ch}
-  .steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}
-  .steps li{counter-increment:s;border-top:1px solid var(--ink);padding-top:1rem}
-  .steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--mono);font-size:.8rem;color:var(--cobalt);margin-bottom:.6rem}
-  .steps h3{font-size:1.7rem;margin-bottom:.4rem}
-  .steps p{margin:0;color:var(--ink-soft);font-size:.98rem}
-
   /* ---------- closing ---------- */
-  .closing{padding:clamp(4rem,9vw,7rem) 0;background:var(--paper);border-top:1px solid var(--line)}
+  .closing{padding:clamp(4rem,8vw,6.5rem) 0;background:var(--paper);border-top:1px solid var(--line)}
   .closing-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3rem clamp(2.5rem,6vw,6rem);align-items:center}
-  .closing h2{font-size:clamp(3rem,7vw,6rem);line-height:.95;max-width:9ch}
+  .closing h2{max-width:9ch}
   .closing p{margin:1.4rem 0 0;max-width:38ch;color:var(--ink-soft);font-size:1.1rem}
+  .steps{list-style:none;counter-reset:s;margin:clamp(3rem,6vw,4.5rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem clamp(1.5rem,3vw,2.5rem)}
+  .steps li{counter-increment:s;border-top:1px solid var(--ink);padding-top:1rem}
+  .steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--mono);font-size:.8rem;color:var(--cobalt);margin-bottom:.5rem}
+  .steps h3{font-size:1.5rem;margin-bottom:.3rem}
+  .steps p{margin:0;color:var(--ink-soft);font-size:.94rem}
 
   /* ---------- responsive ---------- */
   @media (max-width:960px){
-    .menu-grid,.tx-grid,.how-grid,.door-head,.closing-grid,.rules-head{grid-template-columns:minmax(0,1fr)}
-    .menu-head{position:static}
+    .hx-copy,.sec-head,.door-head,.closing-grid,.rules-head{grid-template-columns:minmax(0,1fr)}
+    .steps{grid-template-columns:1fr 1fr}
     .rules-list{grid-template-columns:1fr 1fr}
     .mx-grid{grid-template-columns:1fr 1fr;grid-template-areas:"ask order" "cook cook" "count count"}
     .st-order .wire{display:none}
@@ -677,13 +498,9 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
     .st-count-body{grid-template-columns:minmax(0,1fr)}
     .st-stats{grid-template-columns:1fr 1fr}
     .mx-note{text-align:left}
-    .tx-art .placard{font-size:.64rem}
-    .tx-art .placard span{font-size:.9rem}
-    .m-line{grid-template-columns:minmax(0,1fr)}
-    .m-dots{display:none}
-    .m-price{white-space:normal}
-    .tx-points,.rules-list,.steps{grid-template-columns:minmax(0,1fr)}
-    .tx-cards .card{width:min(17rem,78%)}
+    .menu-card,.rules-list,.steps{grid-template-columns:minmax(0,1fr)}
+    .menu-card li:nth-child(2){border-top:1px solid var(--line)}
+    .menu-card li:nth-child(odd){border-right:0}
     .door-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter) * -1);padding:0 var(--gutter) .5rem;scrollbar-width:none}
     .door-row::-webkit-scrollbar{display:none}
     .door-row li{flex:0 0 62%;scroll-snap-align:start}
