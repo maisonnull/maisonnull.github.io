@@ -86,9 +86,9 @@ export const houseRules = [
 export const collective = {
   lede: "Most work is designed and built by the studio's lead, from the first sketch to launch, so nothing gets lost between the idea and what ships. When a project needs deeper expertise, specialists from the collective join it. Either way, you deal with one lead, sign one contract at a fixed price and pay one invoice.",
   roles: [
-    { name: 'Web3', text: 'On-chain products, wallet sign-in and smart-contract front ends.' },
-    { name: 'Finance', text: 'Products that handle money: payments, reporting and dashboards.' },
-    { name: 'Agency partnerships', text: 'White-label work for agencies, and extra hands on a deadline.' },
+    { name: 'Food photography and video', text: 'Photographers and creators for shoots at your venue, and for reshooting the ads that work.' },
+    { name: 'Payments and POS', text: 'Integration specialists for HitPay, Stripe, your POS and the delivery apps on larger setups.' },
+    { name: 'Privacy and compliance', text: 'A PDPA review of your chats, consent and customer data before anything goes live.' },
   ],
 };
 
