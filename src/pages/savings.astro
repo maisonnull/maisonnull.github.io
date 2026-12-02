@@ -1,7 +1,7 @@
 ---
 // The pickup savings calculator: what the delivery apps take on orders guests collect themselves,
 // against the same orders on the restaurant's own ordering site.
-// Delivery orders still need a rider, so they stay on the apps and are left out of the sum.
+// Delivery orders stay on the apps unless the restaurant runs its own riders; a switch lets owners who do count them too.
 import Base from '../layouts/Base.astro';
 import ProofBanner from '../components/ProofBanner.astro';
 import { ordering } from '../commissions';
@@ -14,7 +14,7 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
 ---
 <Base title="Pickup savings" current="savings" description="Work out what GrabFood and foodpanda take on your pickup orders, and what the same orders would cost on your own commission-free ordering site.">
   <ProofBanner tag="Calculator · pickup orders" title="What pickup is costing you" art="screens" pos="60% 30%">
-    <p class="lede">Delivery needs a rider, so those orders stay on the apps. But every order a guest collects themselves is paying the apps commission for a delivery that never happened. Put in your numbers and see what moving those orders to your own site would save.</p>
+    <p class="lede">Unless you run your own riders, delivery orders stay on the apps. But every order a guest collects themselves is paying the apps commission for a delivery that never happened. Put in your numbers and see what moving those orders to your own site would save.</p>
   </ProofBanner>
 
   <section class="section calc-sec">
@@ -25,9 +25,10 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
           <div class="money"><span>S$</span><input id="c-sales" type="number" inputmode="numeric" min="0" step="500" value="20000" /></div>
         </div>
         <div class="field">
-          <label for="c-pickup">Share of those that are pickup or self-collect <output for="c-pickup" data-out="pickup">25%</output></label>
+          <label for="c-pickup"><span data-label>Share of those that are pickup or self-collect</span> <output for="c-pickup" data-out="pickup">25%</output></label>
           <input id="c-pickup" type="range" min="0" max="100" step="5" value="25" />
           <p class="hint">Count orders guests collect themselves, or would if ordering from you was as easy. Your app statements show the split.</p>
+          <label class="check"><input id="c-riders" type="checkbox" /> We run our own riders or drivers, so delivery orders can move too</label>
         </div>
         <div class="field">
           <label for="c-rate">Commission the apps take on those orders <output for="c-rate" data-out="rate">30%</output></label>
@@ -41,7 +42,7 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
       </form>
 
       <div class="result" aria-live="polite">
-        <p class="r-tag">Every month, on pickup orders</p>
+        <p class="r-tag" data-tag>Every month, on pickup orders</p>
         <dl class="r-lines">
           <div><dt>Commission to the apps today</dt><dd data-r="now">S$0</dd></div>
           <div><dt>On your own site: S${monthly} per outlet, plus about {feeRate}% in payment fees</dt><dd data-r="own">S$0</dd></div>
@@ -60,7 +61,8 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
     <div class="wrap notes">
       <h2>How the sum works</h2>
       <ul>
-        <li>Only pickup orders count. Delivery orders keep going through the apps, because they need the apps' riders.</li>
+        <li>Only pickup orders count, unless you run your own riders or drivers. Without them, delivery orders keep going through the apps.</li>
+        <li>If you tick own riders, the sum leaves out what your riders cost you in wages, fuel and time. Weigh that against the saving.</li>
         <li>On your own site, you pay a fixed S${monthly} a month per outlet (Order Online) and the payment fees, which go straight to HitPay or Stripe. The studio takes no commission.</li>
         <li>Payment fees are an estimate of about {feeRate}%, blended across PayNow and cards. Your exact rate depends on your HitPay or Stripe plan.</li>
         <li>The S${setup.toLocaleString('en-SG')} setup is a one-off. It is not in the monthly sum, but the payback line shows how quickly it is covered.</li>
@@ -77,6 +79,7 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const sales = $<HTMLInputElement>('#c-sales'), pickup = $<HTMLInputElement>('#c-pickup');
     const rate = $<HTMLInputElement>('#c-rate'), outlets = $<HTMLInputElement>('#c-outlets');
+    const riders = $<HTMLInputElement>('#c-riders'), label = $('[data-label]');
     const out = (k: string) => $(`[data-r="${k}"]`);
     const send = $<HTMLAnchorElement>('[data-send]');
     const money = (n: number) => 'S$' + Math.round(n).toLocaleString('en-SG');
@@ -87,6 +90,10 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
       const s = num(sales, 0, 10_000_000), p = num(pickup, 0, 100) / 100, r = num(rate, 0, 100) / 100, o = Math.round(num(outlets, 1, 50));
       $('[data-out="pickup"]').textContent = `${Math.round(p * 100)}%`;
       $('[data-out="rate"]').textContent = `${Math.round(r * 100)}%`;
+      const own_riders = riders.checked;
+      label.textContent = own_riders ? 'Share of those that are pickup, or delivery by your own riders' : 'Share of those that are pickup or self-collect';
+      const what = own_riders ? 'pickup and own-rider delivery' : 'pickup';
+      $('[data-tag]').textContent = `Every month, on ${what} orders`;
       const moved = s * p;
       const now = moved * r;
       const own = monthly * o + moved * fee;
@@ -96,11 +103,11 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
       out('save').textContent = save > 0 ? money(save) : 'S$0';
       root.classList.toggle('is-loss', save <= 0);
       out('foot').textContent = save > 0
-        ? `That is ${money(save * 12)} a year. The ${money(setup)} setup is covered in ${Math.max(1, Math.ceil(setup / save))} month${Math.ceil(setup / save) > 1 ? 's' : ''}.`
-        : 'At these numbers the apps cost you less than your own site would. Your pickup volume is too small for this to pay yet.';
+        ? `That is ${money(save * 12)} a year. The ${money(setup)} setup is covered in ${Math.max(1, Math.ceil(setup / save))} month${Math.ceil(setup / save) > 1 ? 's' : ''}.${own_riders ? ' The cost of running your riders is not included.' : ''}`
+        : `At these numbers the apps cost you less than your own site would. Your ${what} volume is too small for this to pay yet.`;
       const brief = save > 0
-        ? `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% pickup, ${o} outlet${o > 1 ? 's' : ''}. The calculator says I could keep about ${money(save)} a month.`
-        : `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% pickup, ${o} outlet${o > 1 ? 's' : ''}.`;
+        ? `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% ${what}, ${o} outlet${o > 1 ? 's' : ''}. The calculator says I could keep about ${money(save)} a month.`
+        : `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% ${what}, ${o} outlet${o > 1 ? 's' : ''}.`;
       send.href = `${send.pathname}?brief=${encodeURIComponent(brief)}`;
     };
     root.addEventListener('input', update);
@@ -115,6 +122,8 @@ const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow 
   .field label{display:flex;justify-content:space-between;gap:1rem;font-weight:500;margin-bottom:.6rem}
   .field output{font-family:var(--mono);color:var(--cobalt);font-weight:400}
   .hint{margin:.5rem 0 0;font-size:.88rem;color:var(--ink-soft);max-width:48ch}
+  .field .check{display:flex;justify-content:flex-start;align-items:flex-start;gap:.6rem;margin:1rem 0 0;font-weight:400;font-size:.95rem;cursor:pointer}
+  .check input{width:1.1rem;height:1.1rem;margin:.15rem 0 0;accent-color:var(--cobalt);flex:none}
   .money{display:flex;align-items:center;border:1px solid var(--ink);border-radius:10px;background:var(--paper);overflow:hidden}
   .money span{padding:0 .2rem 0 1rem;font-family:var(--mono);color:var(--ink-soft)}
   .money input,#c-outlets{width:100%;border:0;background:transparent;font:500 1.6rem/1 var(--sans);padding:.8rem 1rem .8rem .4rem;color:var(--ink);font-variant-numeric:tabular-nums}

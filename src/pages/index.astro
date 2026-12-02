@@ -30,7 +30,7 @@ const steps = [
 const scenes = [
   { ask: 'Are you open past 10 tonight?', reply: 'We take orders until 10.30pm. Want to order ahead for pickup?', then: 'Yes, 2 laksa and a teh peng', where: 'Pickup · 10:15pm', items: [[2, 'Laksa', 6.5], [1, 'Teh peng', 2.2]] },
   { ask: 'Anything vegetarian?', reply: 'Six dishes. The tofu rendang is the favourite. It has no shrimp paste.', then: 'One of those for table 7, and 2 lime juice', where: 'Table 7 · dine in', items: [[1, 'Tofu rendang', 12.8], [2, 'Lime juice', 3.2]] },
-  { ask: 'Can I get my usual?', reply: 'Chicken rice, less rice, and an iced barley. Same again?', then: 'Yes please, for delivery', where: 'Delivery · your own site', items: [[1, 'Chicken rice', 5.5], [1, 'Iced barley', 1.8], [1, 'Delivery', 4]] },
+  { ask: 'Can I get my usual?', reply: 'Chicken rice, less rice, and an iced barley. Same again?', then: 'Yes please, for delivery', where: 'Delivery · your own rider', items: [[1, 'Chicken rice', 5.5], [1, 'Iced barley', 1.8], [1, 'Delivery', 4]] },
 ] as { ask: string; reply: string; then: string; where: string; items: [number, string, number][] }[];
 const stations = [{ no: '01', name: 'Ask' }, { no: '02', name: 'Order' }, { no: '03', name: 'Cook' }, { no: '04', name: 'Count' }];
 const first = scenes[0];
