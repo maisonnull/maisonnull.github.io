@@ -1,0 +1,239 @@
+---
+// How the ordering platform fits together, in the spirit of the home page hero.
+// On the left, the restaurant's own ordering site, shown in three very different looks.
+// On the right, the machinery behind it, which is the same for every restaurant.
+import { demos } from '../data/demos';
+const orders: Record<string, [string, number][]> = {
+  kopi: [['lemak', 1], ['kopic', 2]],
+  fern: [['pandan', 1], ['flat', 1]],
+  ember: [['chsat', 2], ['high', 1]],
+};
+const money = (n: number) => 'S$' + n.toFixed(2);
+const looks = demos.map((d, i) => {
+  const all = d.sections.flatMap((s) => s.dishes);
+  const lines = orders[d.id].map(([id, q]) => { const x = all.find((y) => y.id === id)!; return { q, name: x.name, total: q * x.price }; });
+  return { ...d, i, menu: all.slice(0, 5), lines, total: lines.reduce((t, l) => t + l.total, 0), ticket: 41 + i };
+});
+const first = looks[0];
+---
+<section class="ost" data-ost data-looks={JSON.stringify(looks.map((l) => ({ id: l.id, name: l.name, total: money(l.total), ticket: l.ticket, lines: l.lines.map((x) => `${x.q} × ${x.name}`), where: l.where })))}>
+  <div class="wrap">
+    <div class="ost-head">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2>Your look in front. The same machinery behind.</h2>
+      </div>
+      <p>The ordering site is designed around your restaurant: your colours, your type, your photos, laid out the way your guests order. Behind it, every restaurant runs on the same tested system, from payment to kitchen to dashboard.</p>
+    </div>
+
+    <div class="ost-frame">
+      <div class="ost-rail">
+        <p class="ost-live"><i></i>Three made-up restaurants, one platform</p>
+        <div class="ost-pills" role="group" aria-label="Show a look">
+          {looks.map((l) => <button type="button" data-pick={l.i} aria-pressed={l.i === 0 ? 'true' : 'false'}>{l.name}</button>)}
+        </div>
+      </div>
+
+      <div class="ost-grid">
+        <div class="ost-front">
+          <p class="ost-cap"><b>The front</b> Designed for each restaurant</p>
+          <div class="phone" aria-hidden="true">
+            {looks.map((l) => (
+              <div class={`skin skin-${l.layout}${l.i === 0 ? ' on' : ''}`} data-skin={l.i}>
+                <div class="sk-head">
+                  <p class="sk-name">{l.name}</p>
+                  <p class="sk-kind">{l.kind} · {l.ready.replace('Ready in about ', '')}</p>
+                </div>
+                <ul class="sk-menu">
+                  {l.menu.map((d, n) => (
+                    <li class:list={[l.lines.some((x) => x.name === d.name) && 'picked']}>
+                      <span class="sk-no">{String(n + 1).padStart(2, '0')}</span>
+                      <span class="sk-plate" style={`--a:${d.plate[0]};--b:${d.plate[1]};--c:${d.plate[2]}`}></span>
+                      <span class="sk-txt"><b>{d.name}</b>{d.sub && <small>{d.sub}</small>}</span>
+                      <span class="sk-price">{d.price.toFixed(2)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="sk-cart"><span>{l.lines.reduce((c, x) => c + x.q, 0)} items</span><b>Pay {money(l.total)} with PayNow</b></p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="ost-back">
+          <p class="ost-cap"><b>The machinery</b> The same for every restaurant</p>
+          <ol class="layers">
+            <li class="ly on" data-ly>
+              <p class="ly-h"><span>01</span> Payment</p>
+              <p class="ly-main"><b data-f="total">{money(first.total)}</b> by PayNow, into <span data-f="name">{first.name}</span>'s own HitPay or Stripe account</p>
+              <p class="ly-meta">Commission to anyone: S$0.00</p>
+            </li>
+            <li class="ly" data-ly>
+              <p class="ly-h"><span>02</span> Kitchen screen</p>
+              <p class="ly-main"><b>#<span data-f="ticket">{first.ticket}</span></b> <span data-f="lines">{first.lines.map((x) => `${x.q} × ${x.name}`).join(', ')}</span></p>
+              <p class="ly-meta" data-f="where">{first.where}</p>
+            </li>
+            <li class="ly" data-ly>
+              <p class="ly-h"><span>03</span> Owner dashboard</p>
+              <p class="ly-main">Sales by hour, item and outlet, and who keeps coming back</p>
+              <p class="ly-meta">The data belongs to <span data-f="name">{first.name}</span></p>
+            </li>
+            <li class="ly" data-ly>
+              <p class="ly-h"><span>04</span> AI concierge <em>optional</em></p>
+              <p class="ly-main">Answers guests on WhatsApp from the same live menu</p>
+              <p class="ly-meta">Change a price once, and the site and the concierge both know</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Each look takes one order: the phone pays, then the order lights up each layer of the machinery in turn.
+  const root = document.querySelector<HTMLElement>('[data-ost]');
+  if (root) {
+    type Look = { id: string; name: string; total: string; ticket: number; lines: string[]; where: string };
+    const looks: Look[] = JSON.parse(root.dataset.looks || '[]');
+    const skins = [...root.querySelectorAll<HTMLElement>('[data-skin]')];
+    const pills = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const layers = [...root.querySelectorAll<HTMLElement>('[data-ly]')];
+    const fill = (k: string, v: string) => root.querySelectorAll(`[data-f="${k}"]`).forEach((e) => (e.textContent = v));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [], i = 0, visible = false, held = false;
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+    const show = (n: number) => {
+      i = n;
+      const l = looks[n];
+      skins.forEach((s, k) => { s.classList.toggle('on', k === n); s.classList.remove('paid'); });
+      pills.forEach((p, k) => p.setAttribute('aria-pressed', String(k === n)));
+      fill('name', l.name); fill('total', l.total); fill('ticket', String(l.ticket)); fill('lines', l.lines.join(', ')); fill('where', l.where);
+    };
+    const light = (n: number) => layers.forEach((x, k) => { x.classList.toggle('on', k === n); x.classList.toggle('done', k < n); });
+
+    const play = () => {
+      stop(); show(i); light(-1);
+      at(1400, () => skins[i].classList.add('paid'));
+      layers.forEach((_, k) => at(2200 + k * 1100, () => light(k)));
+      at(2200 + layers.length * 1100 + 1200, () => { i = (i + 1) % looks.length; play(); });
+    };
+
+    pills.forEach((p, k) => p.addEventListener('click', () => {
+      stop(); show(k); skins[k].classList.add('paid'); layers.forEach((x) => { x.classList.add('done'); x.classList.remove('on'); });
+      if (!reduce) { held = true; at(9000, () => { held = false; i = (k + 1) % looks.length; if (visible) play(); }); }
+    }));
+
+    if (reduce) {
+      skins[0].classList.add('paid'); layers.forEach((x) => x.classList.add('done'));
+    } else {
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (!visible) stop(); else if (!held && !timers.length) play();
+      }, { threshold: 0.3 }).observe(root);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (visible && !held) play(); });
+    }
+  }
+</script>
+
+<style>
+  .ost{padding:clamp(3.5rem,7vw,6rem) 0;border-bottom:1px solid var(--line)}
+  .ost-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(1.8rem,4vw,2.8rem)}
+  .ost-head h2{font-size:clamp(2.4rem,5vw,4.4rem);line-height:.95;max-width:14ch}
+  .ost-head > p{margin:0;color:var(--ink-soft);max-width:46ch}
+
+  .ost-frame{position:relative;border-radius:18px;background:var(--cobalt);color:#fff;padding:clamp(1rem,2.4vw,2rem);isolation:isolate}
+  .ost-frame::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(rgba(255,255,255,.16) 1.1px,transparent 1.5px) 0 0/9px 9px;mask-image:linear-gradient(200deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(200deg,#000,transparent 70%);z-index:-1;pointer-events:none}
+  .ost-rail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem 1rem;margin-bottom:clamp(1.2rem,2.6vw,2rem);font-family:var(--mono);font-size:.74rem}
+  .ost-live{margin:0;display:flex;align-items:center;gap:.55rem;color:#DCE0FF}
+  .ost-live i{width:.5rem;height:.5rem;border-radius:50%;background:#3BDB7E;box-shadow:0 0 0 3px rgba(59,219,126,.25)}
+  .ost-pills{display:flex;gap:.25rem;padding:.25rem;border-radius:8px;background:rgba(255,255,255,.12)}
+  .ost-pills button{appearance:none;border:0;background:transparent;color:#DCE0FF;font:inherit;padding:.45rem .8rem;border-radius:5px;cursor:pointer;transition:background .3s,color .3s}
+  .ost-pills button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .ost-pills button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+  .ost-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+  .ost-cap{margin:0 0 .9rem;font-family:var(--mono);font-size:.72rem;color:#C9CFFF}
+  .ost-cap b{color:#fff;font-weight:400;margin-right:.5rem}
+
+  /* the phone: three looks stacked, one shown */
+  .phone{position:relative;width:min(300px,78vw);aspect-ratio:9/17.5;border-radius:38px;background:#0E0F12;padding:9px;box-shadow:0 30px 60px -24px rgba(10,14,60,.8)}
+  .skin{position:absolute;inset:9px;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;opacity:0;transition:opacity .6s;background:var(--bg);color:var(--ink2)}
+  .skin.on{opacity:1}
+  .sk-head{padding:1.5rem 1.1rem 1rem}
+  .sk-head p{margin:0}
+  .sk-name{font-size:1.7rem;line-height:1}
+  .sk-kind{margin-top:.35rem !important;font-size:.72rem;opacity:.75}
+  .sk-menu{list-style:none;margin:0;padding:0 .8rem;display:grid;gap:.5rem;flex:1;align-content:start}
+  .sk-menu li{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.55rem;align-items:center;font-size:.76rem;transition:transform .4s}
+  .sk-no{display:none}
+  .sk-plate{width:2.4rem;height:2.4rem;border-radius:50%;background:radial-gradient(circle at 38% 40%,var(--b) 0 22%,transparent 23%),radial-gradient(circle at 62% 62%,var(--c) 0 18%,transparent 19%),var(--a);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+  .sk-txt{display:flex;flex-direction:column;min-width:0}
+  .sk-txt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sk-txt small{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sk-price{font-variant-numeric:tabular-nums;font-weight:600}
+  .sk-cart{margin:.8rem;padding:.85rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.74rem;background:var(--acc);color:var(--acc-ink);transition:background .4s}
+  .sk-cart b{font-weight:600}
+  .skin.paid .sk-cart{background:#25B260;color:#fff}
+  .skin.paid .sk-cart b{font-size:0}
+  .skin.paid .sk-cart b::after{content:'Paid ✓';font-size:.74rem}
+
+  /* look 1: a kopitiam, bold and numbered like a stall board */
+  .skin-board{--bg:#FFF4D6;--ink2:#2B1A0E;--acc:#D7261E;--acc-ink:#FFF4D6;font-family:'Bricolage Grotesque',var(--sans)}
+  .skin-board .sk-head{background:#D7261E;color:#FFE27A}
+  .skin-board .sk-name{font-weight:800;font-size:2rem;letter-spacing:-.02em}
+  .skin-board .sk-kind{color:#FFF4D6}
+  .skin-board .sk-menu{padding-top:.8rem}
+  .skin-board .sk-menu li{grid-template-columns:auto 2.4rem minmax(0,1fr) auto;background:#fff;border:2px solid #2B1A0E;border-radius:10px;padding:.45rem .55rem}
+  .skin-board .sk-no{display:block;font-weight:800;color:#D7261E;font-size:.9rem}
+  .skin-board .sk-price{background:#F6B800;border-radius:6px;padding:.15rem .35rem}
+  .skin-board .sk-cart{border-radius:10px;font-weight:700}
+
+  /* look 2: a brunch café, quiet serif menu */
+  .skin-list{--bg:#F3F1EA;--ink2:#1F2A22;--acc:#3F6B4E;--acc-ink:#F3F1EA;font-family:var(--sans)}
+  .skin-list .sk-head{text-align:center;padding-top:2rem;border-bottom:1px solid #CFD5C8;margin:0 1rem .6rem}
+  .skin-list .sk-name{font-family:'Fraunces',var(--serif);font-style:italic;font-weight:400;font-size:2rem;color:#3F6B4E}
+  .skin-list .sk-menu li{padding:.4rem 0;border-bottom:1px dotted #B9C2B2}
+  .skin-list .sk-txt b{font-family:'Fraunces',var(--serif);font-weight:400;font-size:.92rem}
+  .skin-list .sk-price{font-weight:400}
+  .skin-list .sk-cart{border-radius:999px}
+
+  /* look 3: a grill bar, dark and loud */
+  .skin-grill{--bg:#121212;--ink2:#F2EDE4;--acc:#FF6B2C;--acc-ink:#121212;font-family:var(--sans)}
+  .skin-grill .sk-name{font-family:'Oswald',var(--sans);font-weight:700;text-transform:uppercase;font-size:2.3rem;color:#FF6B2C;letter-spacing:.01em}
+  .skin-grill .sk-menu li{background:#1E1E1E;border-radius:4px;padding:.5rem .6rem}
+  .skin-grill .sk-txt b{font-family:'Oswald',var(--sans);font-weight:500;text-transform:uppercase;letter-spacing:.03em;font-size:.82rem}
+  .skin-grill .sk-price{color:#FF6B2C;font-family:'Oswald',var(--sans);font-size:.95rem}
+  .skin-grill .sk-cart{border-radius:2px;text-transform:uppercase;font-family:'Oswald',var(--sans);letter-spacing:.04em}
+
+  .sk-menu li.picked{transform:translateX(3px)}
+  .skin-board li.picked{box-shadow:4px 4px 0 #D7261E}
+  .skin-list li.picked .sk-txt b{color:#3F6B4E}
+  .skin-grill li.picked{box-shadow:inset 3px 0 0 #FF6B2C}
+
+  /* the machinery: four layers that light up as the order passes */
+  .layers{list-style:none;margin:0;padding:0 0 0 1.4rem;position:relative;display:grid;gap:.8rem}
+  .layers::before{content:'';position:absolute;left:.35rem;top:.6rem;bottom:.6rem;width:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 6px,transparent 6px 11px)}
+  .ly{position:relative;background:#fff;color:var(--ink);border-radius:12px;padding:.9rem 1.1rem;opacity:.72;transform:scale(.985);transition:opacity .45s,transform .45s,box-shadow .45s}
+  .ly::before{content:'';position:absolute;left:calc(-1.4rem + .05rem);top:1.15rem;width:.65rem;height:.65rem;border-radius:50%;background:var(--cobalt);box-shadow:0 0 0 2px rgba(255,255,255,.6);transition:background .3s}
+  .ly.done{opacity:.9;transform:none}
+  .ly.on{opacity:1;transform:none;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 24px 48px -24px rgba(10,14,60,.7)}
+  .ly.on::before,.ly.done::before{background:#fff}
+  .ly p{margin:0}
+  .ly-h{display:flex;align-items:baseline;gap:.5rem;font-weight:600;font-size:.92rem;margin-bottom:.45rem !important}
+  .ly-h span{font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--cobalt)}
+  .ly-h em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:.66rem;font-weight:400;color:var(--ink-soft)}
+  .ly-main{font-size:.98rem;line-height:1.4}
+  .ly-main b{font-weight:600;color:var(--cobalt);font-variant-numeric:tabular-nums}
+  .ly-meta{margin-top:.35rem !important;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
+
+  @media (max-width:860px){
+    .ost-head,.ost-grid{grid-template-columns:minmax(0,1fr)}
+    .ost-front{display:flex;flex-direction:column;align-items:center}
+    .ost-pills{width:100%;justify-content:space-between}
+    .ost-pills button{flex:1;padding:.5rem .3rem}
+  }
+  @media (prefers-reduced-motion:reduce){.skin,.ly,.sk-cart{transition:none}}
+</style>
