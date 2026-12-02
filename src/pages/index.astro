@@ -78,38 +78,84 @@ const steps = [
   { name: 'Set up', text: 'Your menu, outlets and accounts connected. You see every screen before your guests do.' },
   { name: 'Report', text: 'One page every month on what the AI did and what it brought in.' },
 ];
+// The hero's demo evening: each scene is one guest, from question to dashboard.
+const scenes = [
+  { ask: 'Are you open past 10 tonight?', reply: 'We take orders until 10.30pm. Want to order ahead for pickup?', then: 'Yes, 2 laksa and a teh peng', where: 'Pickup · 10:15pm', items: [[2, 'Laksa', 6.5], [1, 'Teh peng', 2.2]] },
+  { ask: 'Anything vegetarian?', reply: 'Six dishes. The tofu rendang is the favourite. It has no shrimp paste.', then: 'One of those for table 7, and 2 lime juice', where: 'Table 7 · dine in', items: [[1, 'Tofu rendang', 12.8], [2, 'Lime juice', 3.2]] },
+  { ask: 'Can I get my usual?', reply: 'Chicken rice, less rice, and an iced barley. Same again?', then: 'Yes please, for delivery', where: 'Delivery · your own site', items: [[1, 'Chicken rice', 5.5], [1, 'Iced barley', 1.8], [1, 'Delivery', 4]] },
+] as { ask: string; reply: string; then: string; where: string; items: [number, string, number][] }[];
+const stations = [{ no: '01', name: 'Ask' }, { no: '02', name: 'Order' }, { no: '03', name: 'Cook' }, { no: '04', name: 'Count' }];
+const first = scenes[0];
+const money = (n: number) => 'S$' + n.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sum = (s: typeof first) => s.items.reduce((t, [q, , p]) => t + q * p, 0);
+const queue = [
+  { no: 42, where: 'Pickup', items: '3 items', age: '' },
+  { no: 41, where: 'Table 12', items: '1 item', age: '2 min' },
+  { no: 40, where: 'Table 3', items: '4 items', age: '5 min' },
+];
+const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64, 92, 58, 0] };
 ---
 <Base current="home" description="Maison Null is an AI studio in Singapore for restaurants: commission-free ordering, AI that answers guests and brings regulars back, and content made from your real food.">
-  <!-- Hero: ordering screens, printed like cobalt proofs and torn open to the live colour -->
+  <!-- Hero: the machinery, running. One guest question travels through concierge, order, kitchen and dashboard. -->
   <section class="hx" data-hero>
     <div class="wrap">
-      <div class="hx-frame" data-frame>
-        <img class="hx-print" src={`${base}/art/screens-halftone.png`} width="2400" height="1320" alt="" fetchpriority="high" />
-        <div class="tear" aria-hidden="true">
-          <div class="tear-rim" data-rim></div>
-          <div class="tear-hole" data-hole><img src={`${base}/art/screens.webp`} width="2000" height="1100" alt="" /></div>
+      <div class="hx-frame mx" data-mx data-step="1" data-scenes={JSON.stringify(scenes)}>
+        <p class="sr-only">A demo of one evening at a restaurant: a guest asks a question on WhatsApp, the AI concierge answers from the menu, the guest orders and pays into the restaurant's own account, the ticket reaches the kitchen screen, and the night's dashboard updates. No commission is taken.</p>
+        <div class="mx-rail">
+          <p class="mx-live"><i></i>Live demo · one restaurant, one evening</p>
+          <div class="mx-pills" role="group" aria-label="Show a step">
+            {stations.map((s, i) => <button type="button" data-pill aria-pressed={i === 0 ? 'true' : 'false'}><b>{s.no}</b> {s.name}</button>)}
+          </div>
+          <p class="mx-clock" aria-hidden="true" data-clock>9:58pm</p>
         </div>
-        <p class="placard"><span>Ordering, build your own</span> Supergreen concept · unofficial, by Maison Null</p>
 
-        <div class="card c-chat" aria-hidden="true">
-          <p class="c-tag"><i></i>AI concierge · WhatsApp</p>
-          <p class="bub guest">Are you open past 10 tonight?</p>
-          <p class="bub bot">We take orders until 10.30pm. Here is the menu to order ahead.</p>
-          <p class="c-foot">Answered from your live menu</p>
+        <div class="mx-grid" aria-hidden="true">
+          <div class="st st-ask on" data-st>
+            <p class="st-h"><b>01</b> Ask <span>WhatsApp · AI concierge</span></p>
+            <div class="st-chat" data-chat>
+              <p class="bub guest">{first.ask}</p>
+              <p class="bub bot">{first.reply}</p>
+              <p class="bub guest">{first.then}</p>
+            </div>
+            <p class="c-foot">Answered from your live menu</p>
+            <i class="wire w-h" data-wire></i>
+          </div>
+
+          <div class="st st-order" data-st>
+            <p class="st-h"><b>02</b> Order <span data-where>{first.where}</span></p>
+            <ul class="st-lines" data-lines>
+              {first.items.map(([q, n, p]) => <li><span>{q} × {n}</span><b>{money(q * p)}</b></li>)}
+            </ul>
+            <p class="st-total"><span>Total</span><b data-total>{money(sum(first))}</b></p>
+            <p class="st-pay is-paid" data-pay><i></i><span>Paid by PayNow, into your account</span></p>
+            <i class="wire w-h" data-wire></i>
+          </div>
+
+          <div class="st st-cook" data-st>
+            <p class="st-h"><b>03</b> Cook <span>Kitchen screen</span></p>
+            <ul class="st-queue" data-queue>
+              {queue.map((t, i) => <li class={i === 0 ? 'new' : undefined}><b>#{t.no}</b><span>{t.where}<em>{t.items}</em></span><small>{i === 0 ? 'New' : t.age}</small></li>)}
+            </ul>
+            <i class="wire w-v" data-wire></i>
+          </div>
+
+          <div class="st st-count" data-st>
+            <p class="st-h"><b>04</b> Count <span>Tonight, so far</span></p>
+            <div class="st-count-body">
+              <dl class="st-stats">
+                <div><dt>Orders</dt><dd data-stat="orders">{night.orders}</dd></div>
+                <div><dt>Takings</dt><dd data-stat="takings">{money(night.takings)}</dd></div>
+                <div><dt>Questions answered</dt><dd data-stat="answered">{night.answered}</dd></div>
+                <div class="zero"><dt>Commission paid</dt><dd>S$0.00</dd></div>
+              </dl>
+              <div class="st-chart">
+                <div class="bars">{night.bars.map((h, i) => <span data-bar style={`--h:${h}%`} class={i === 5 ? 'on' : undefined}></span>)}</div>
+                <p class="c-axis"><span>5pm</span><span>8pm</span><span>11pm</span></p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="card c-ticket" aria-hidden="true">
-          <p class="c-tag">Table 7 · 7:42pm</p>
-          <ul>
-            <li><span>2 × Beef noodle soup</span><b>S$19.00</b></li>
-            <li><span>2 × Iced lime tea</span><b>S$6.40</b></li>
-          </ul>
-          <p class="paid"><i></i>Paid by PayNow, into your account</p>
-        </div>
-        <div class="card c-chart" aria-hidden="true">
-          <p class="c-tag">Orders by hour · demo</p>
-          <div class="bars">{[22, 38, 30, 64, 92, 78, 46].map((h, i) => <span style={`--h:${h}%`} class={i === 4 ? 'on' : undefined}></span>)}</div>
-          <p class="c-axis"><span>5pm</span><span>8pm</span><span>11pm</span></p>
-        </div>
+        <p class="mx-note">Demo data. Your menu, your prices, your accounts.</p>
       </div>
 
       <div class="hx-copy">
@@ -297,59 +343,93 @@ const steps = [
 <script>
   document.querySelectorAll('[data-call]').forEach((a) => a.addEventListener('click', () => (window as any).mnTrack?.('call-booking-opened', 'Opened the call booking page')));
 
-  // The torn hole: a ragged window through the cobalt print to the painting underneath.
-  // It opens on load, then drifts after the pointer on devices that have one.
-  const frame = document.querySelector<HTMLElement>('[data-frame]');
-  const hole = document.querySelector<HTMLElement>('[data-hole]');
-  const rim = document.querySelector<HTMLElement>('[data-rim]');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(pointer: fine)').matches;
-  if (frame && hole && rim) {
-    const N = 96;
-    let seed = 7;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    // Torn paper: a few broad lobes, then a fine ragged fibre edge on top.
-    const lobes = (p1: number, p2: number, p3: number) => (a: number) => 0.11 * Math.sin(a * 2 + p1) + 0.07 * Math.sin(a * 3 + p2) + 0.04 * Math.sin(a * 7 + p3);
-    const shape = lobes(rand() * 6, rand() * 6, rand() * 6);
-    const jag = Array.from({ length: N }, () => rand());       // the hole's own fibres
-    const lip = Array.from({ length: N }, () => rand());       // the paper lip, torn a little differently
-    const small = () => frame.clientWidth < 640;
-    const home = () => ({ x: frame.clientWidth * (small() ? 0.5 : 0.79), y: frame.clientHeight * (small() ? 0.5 : 0.48) });
-    let pos = home(), target = home(), size = reduce ? 1 : 0, raf = 0;
-    const radius = () => Math.min(frame.clientWidth, frame.clientHeight) * (frame.clientWidth < 640 ? 0.3 : 0.23);
-    const poly = (r: number, edge: number[], spread: number, grow: number) => {
-      const pts: string[] = [];
-      for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2;
-        const k = 1 + shape(a) + (edge[i] - 0.5) * spread;
-        const rr = (r * k + grow * (0.55 + edge[(i + 7) % N])) * size;
-        pts.push(`${(pos.x + Math.cos(a) * rr * 1.22).toFixed(1)}px ${(pos.y + Math.sin(a) * rr).toFixed(1)}px`);
-      }
-      return `polygon(${pts.join(',')})`;
+  // The machinery: one guest at a time, from question to dashboard, on a loop.
+  // It pauses off screen, the step buttons jump to a station, and reduced motion shows one still evening.
+  const mx = document.querySelector<HTMLElement>('[data-mx]');
+  if (mx) {
+    type Scene = { ask: string; reply: string; then: string; where: string; items: [number, string, number][] };
+    const scenes: Scene[] = JSON.parse(mx.dataset.scenes || '[]');
+    const q = <T extends HTMLElement>(s: string) => mx.querySelector<T>(s)!;
+    const chat = q('[data-chat]'), lines = q('[data-lines]'), total = q('[data-total]'), pay = q('[data-pay]');
+    const where = q('[data-where]'), queueEl = q('[data-queue]'), clock = q('[data-clock]');
+    const stations = [...mx.querySelectorAll<HTMLElement>('[data-st]')];
+    const pills = [...mx.querySelectorAll<HTMLButtonElement>('[data-pill]')];
+    const wires = [...mx.querySelectorAll<HTMLElement>('[data-wire]')];
+    const bar = mx.querySelectorAll<HTMLElement>('[data-bar]')[5];
+    const stat = (k: string) => q(`[data-stat="${k}"]`);
+    const money = (n: number) => 'S$' + n.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const night = { orders: 41, takings: 1284.6, answered: 17, ticket: 42, mins: 22 * 60 - 2, bar: 58 };
+    let timers: number[] = [];
+    let k = 1, visible = true, held = false;
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+    const step = (n: number) => {
+      mx.dataset.step = String(n);
+      stations.forEach((s, i) => s.classList.toggle('on', i === n - 1));
+      pills.forEach((p, i) => p.setAttribute('aria-pressed', String(i === n - 1)));
     };
-    const draw = () => {
-      const r = radius();
-      hole.style.clipPath = poly(r, jag, 0.07, 0);
-      rim.style.clipPath = poly(r, lip, 0.05, Math.max(10, r * 0.1));
+    const fire = (i: number) => { const w = wires[i]; if (!w) return; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); };
+    const el = (tag: string, cls: string, html: string) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+    const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+    const say = (who: string, text: string) => chat.append(el('p', `bub ${who} in`, esc(text)));
+    const tween = (node: HTMLElement, from: number, to: number, fmt: (n: number) => string) => {
+      const t0 = performance.now();
+      const f = (t: number) => { const p = Math.min(1, (t - t0) / 900); node.textContent = fmt(from + (to - from) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
     };
-    const tick = () => {
-      pos.x += (target.x - pos.x) * 0.08;
-      pos.y += (target.y - pos.y) * 0.08;
-      size += (1 - size) * 0.06;
-      draw();
-      raf = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > 0.4 || 1 - size > 0.002 ? requestAnimationFrame(tick) : 0;
-    };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    if (reduce) draw(); else kick();
-    if (fine && !reduce) {
-      frame.addEventListener('pointermove', (e) => {
-        const b = frame.getBoundingClientRect();
-        target = { x: e.clientX - b.left, y: e.clientY - b.top };
-        kick();
+    const time = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; };
+
+    const play = () => {
+      stop();
+      const s = scenes[k % scenes.length];
+      const due = s.items.reduce((t, [n, , p]) => t + n * p, 0);
+      night.mins += 3; clock.textContent = time(night.mins);
+      step(1);
+      chat.replaceChildren();
+      at(300, () => say('guest', s.ask));
+      at(1100, () => chat.append(el('p', 'bub bot in typing', '<i></i><i></i><i></i>')));
+      at(2100, () => { chat.querySelector('.typing')?.remove(); say('bot', s.reply); tween(stat('answered'), night.answered, ++night.answered, (n) => String(Math.round(n))); });
+      at(3300, () => say('guest', s.then));
+      at(4200, () => {
+        fire(0); step(2);
+        where.textContent = s.where; lines.replaceChildren(); total.textContent = '';
+        pay.classList.remove('is-paid'); pay.querySelector('span')!.textContent = 'Waiting for payment';
       });
-      frame.addEventListener('pointerleave', () => { target = home(); kick(); });
+      s.items.forEach(([n, name, p], j) => at(4600 + j * 380, () => lines.append(el('li', 'in', `<span>${n} × ${esc(name)}</span><b>${money(n * p)}</b>`))));
+      const t = 4600 + s.items.length * 380;
+      at(t + 100, () => { total.textContent = money(due); pay.querySelector('span')!.textContent = `Pay ${money(due)} with PayNow`; });
+      at(t + 1300, () => { pay.classList.add('is-paid'); pay.querySelector('span')!.textContent = 'Paid by PayNow, into your account'; });
+      at(t + 2200, () => {
+        fire(1); step(3);
+        queueEl.querySelectorAll('li').forEach((li, i) => { li.classList.remove('new'); li.querySelector('small')!.textContent = `${(i + 1) * 3} min`; });
+        const items = s.items.filter(([, n]) => n !== 'Delivery').reduce((c, [n]) => c + n, 0);
+        const li = el('li', 'new in', `<b>#${++night.ticket}</b><span>${esc(s.where.split(' · ')[0])}<em>${items} item${items > 1 ? 's' : ''}</em></span><small>New</small>`);
+        queueEl.prepend(li);
+        queueEl.querySelectorAll('li')[3]?.remove();
+      });
+      at(t + 3800, () => {
+        fire(2); step(4);
+        tween(stat('orders'), night.orders, ++night.orders, (n) => String(Math.round(n)));
+        tween(stat('takings'), night.takings, (night.takings += due), money);
+        night.bar = Math.min(96, night.bar + 6); bar.style.setProperty('--h', `${night.bar}%`);
+      });
+      at(t + 6800, () => { k++; play(); });
+    };
+
+    pills.forEach((p, i) => p.addEventListener('click', () => {
+      stop(); step(i + 1); held = true;
+      if (!reduce) at(9000, () => { held = false; k++; if (visible) play(); });
+    }));
+    if (!reduce) {
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (!visible) stop(); else if (!held && !timers.length) play();
+      }, { threshold: 0.25 }).observe(mx);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (visible && !held) play(); });
     }
-    addEventListener('resize', () => { pos = target = home(); draw(); });
   }
 
   // Tabs: arrow keys move between them, and the card on the painting follows.
@@ -386,35 +466,77 @@ const steps = [
 
   /* ---------- hero ---------- */
   .hx{padding:clamp(.75rem,2vw,1.5rem) 0 clamp(3.5rem,7vw,6rem)}
-  .hx-frame{position:relative;height:clamp(28rem,74vh,48rem);border-radius:18px;overflow:hidden;background:var(--cobalt);isolation:isolate}
-  .hx-print,.tear-hole img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%}
-  .tear{position:absolute;inset:0;filter:drop-shadow(0 10px 18px rgba(10,14,60,.45))}
-  .tear-rim,.tear-hole{position:absolute;inset:0;clip-path:circle(0 at 79% 48%)}
-  .tear-rim{background:#F1EFE7;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.4px);background-size:4px 4px}
-  .tear-hole{overflow:hidden}
-  .placard{position:absolute;left:1rem;top:1rem;z-index:3;margin:0;padding:.45rem .7rem;background:rgba(244,244,241,.94);border-radius:6px;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:var(--ink-soft)}
-  .placard span{display:block;color:var(--ink);font-family:var(--serif);font-size:1rem;font-style:italic;letter-spacing:0}
+  .hx-frame{position:relative;border-radius:18px;background:var(--cobalt);isolation:isolate;padding:clamp(1rem,2.4vw,2rem);color:#fff}
+  .hx-frame::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(rgba(255,255,255,.16) 1.1px,transparent 1.5px) 0 0/9px 9px;mask-image:linear-gradient(160deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(160deg,#000,transparent 75%);pointer-events:none;z-index:-1}
+  .mx-rail{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:clamp(1rem,2.4vw,1.8rem);font-family:var(--mono);font-size:.74rem}
+  .mx-rail p{margin:0}
+  .mx-live{display:flex;align-items:center;gap:.55rem;color:#DCE0FF}
+  .mx-live i{width:.5rem;height:.5rem;border-radius:50%;background:#3BDB7E;box-shadow:0 0 0 3px rgba(59,219,126,.25);animation:blink 2s ease-in-out infinite}
+  .mx-pills{display:flex;gap:.25rem;padding:.25rem;border-radius:8px;background:rgba(255,255,255,.12)}
+  .mx-pills button{appearance:none;border:0;background:transparent;color:#DCE0FF;font:inherit;padding:.45rem .75rem;border-radius:5px;cursor:pointer;transition:background .3s,color .3s}
+  .mx-pills button b{font-weight:400;opacity:.65;margin-right:.2rem}
+  .mx-pills button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .mx-pills button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .mx-clock{font-size:1.05rem;color:#fff;font-variant-numeric:tabular-nums}
+  .mx-note{margin:clamp(.9rem,2vw,1.4rem) 0 0;font-family:var(--mono);font-size:.68rem;color:#C9CFFF;text-align:right}
 
+  .mx-grid{--g:clamp(1.25rem,3vw,2.75rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"ask order cook" "count count count";gap:var(--g)}
+  .st{position:relative;background:#fff;color:var(--ink);border-radius:12px;padding:1rem 1.1rem;font-size:.86rem;line-height:1.4;opacity:.86;transform:scale(.985);transition:opacity .5s,transform .5s,box-shadow .5s;box-shadow:0 24px 48px -26px rgba(10,14,60,.6)}
+  .st.on{opacity:1;transform:none;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 30px 60px -24px rgba(10,14,60,.75)}
+  .st-ask{grid-area:ask}.st-order{grid-area:order}.st-cook{grid-area:cook}.st-count{grid-area:count}
+  .st-h{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .8rem;padding-bottom:.6rem;border-bottom:1px solid var(--wall);font-weight:600}
+  .st-h b{font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--cobalt)}
+  .st-h span{margin-left:auto;font-family:var(--mono);font-size:.68rem;font-weight:400;color:var(--ink-soft);text-align:right}
+  .st-chat{display:flex;flex-direction:column;justify-content:flex-end;height:12.5rem;overflow:hidden}
   .card{position:absolute;z-index:4;background:#fff;border-radius:12px;padding:.9rem 1rem;box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 48px -20px rgba(10,14,60,.55);font-size:.86rem;line-height:1.4;color:var(--ink)}
   .c-tag{display:flex;align-items:center;gap:.45rem;margin:0 0 .7rem;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
   .c-tag i{width:.5rem;height:.5rem;border-radius:50%;background:#25B260;box-shadow:0 0 0 3px rgba(37,178,96,.18)}
-  .bub{margin:.35rem 0;padding:.55rem .75rem;border-radius:12px;max-width:26ch}
-  .bub.guest{background:var(--wall);margin-left:auto;border-bottom-right-radius:4px}
-  .bub.bot{background:var(--cobalt);color:#fff;border-bottom-left-radius:4px}
+  .bub,.st-chat :global(.bub){margin:.3rem 0;padding:.5rem .7rem;border-radius:12px;max-width:88%}
+  .bub.guest,.st-chat :global(.bub.guest){background:var(--wall);margin-left:auto;border-bottom-right-radius:4px}
+  .bub.bot,.st-chat :global(.bub.bot){background:var(--cobalt);color:#fff;margin-right:auto;border-bottom-left-radius:4px}
+  .st-chat :global(.typing){display:flex;gap:.25rem;padding:.7rem .8rem}
+  .st-chat :global(.typing i){width:.38rem;height:.38rem;border-radius:50%;background:#fff;animation:blink 1s infinite}
+  .st-chat :global(.typing i:nth-child(2)){animation-delay:.15s}.st-chat :global(.typing i:nth-child(3)){animation-delay:.3s}
   .c-foot{margin:.6rem 0 0;font-family:var(--mono);font-size:.66rem;color:var(--cobalt)}
-  .c-chat{left:44%;top:clamp(1rem,4vw,2.5rem);width:min(19rem,40%)}
-  .c-ticket{right:clamp(1rem,8vw,7rem);bottom:clamp(1rem,4vw,2.5rem);width:min(17rem,38%)}
-  .c-ticket ul{list-style:none;margin:0;padding:0}
-  .c-ticket li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-top:1px dashed var(--line)}
-  .c-ticket b{font-weight:600;font-variant-numeric:tabular-nums}
-  .paid{display:flex;align-items:center;gap:.45rem;margin:.6rem 0 0;font-size:.78rem;color:#1E7B46}
-  .paid i{width:.95rem;height:.95rem;border-radius:50%;background:#25B260;position:relative;flex:none}
-  .paid i::after{content:'';position:absolute;left:.3rem;top:.17rem;width:.25rem;height:.45rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .c-chart{left:clamp(1rem,3vw,2.5rem);bottom:clamp(1rem,4vw,2.5rem);width:min(15rem,34%)}
-  .bars{display:flex;align-items:flex-end;gap:.35rem;height:4.6rem}
-  .bars span{flex:1;height:var(--h);background:var(--wall);border-radius:4px}
+  .st-lines{list-style:none;margin:0;padding:0;min-height:8.4rem}
+  .st-lines :global(li),.st-total{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px dashed var(--line)}
+  .st-lines :global(li:first-child){border-top:0}
+  .st-lines :global(b),.st-total b{font-weight:600;font-variant-numeric:tabular-nums}
+  .st-total{margin:0;border-top:1px solid var(--ink);font-weight:600;min-height:2.2rem}
+  .st-pay{display:flex;align-items:center;gap:.45rem;margin:.7rem 0 0;padding:.55rem .7rem;border-radius:8px;background:var(--wall);font-size:.8rem;color:var(--ink-soft);transition:background .4s,color .4s}
+  .st-pay i{width:.95rem;height:.95rem;border-radius:50%;border:1.5px solid currentColor;position:relative;flex:none}
+  .st-pay.is-paid{background:#E3F5EA;color:#1E7B46}
+  .st-pay.is-paid i{background:#25B260;border-color:#25B260}
+  .st-pay.is-paid i::after{content:'';position:absolute;left:.26rem;top:.1rem;width:.22rem;height:.45rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .st-queue{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+  .st-queue :global(li){display:grid;grid-template-columns:auto 1fr auto;gap:.7rem;align-items:center;padding:.65rem .7rem;border-radius:8px;background:var(--wall)}
+  .st-queue :global(li > b){font-family:var(--mono);font-size:.8rem;font-weight:400}
+  .st-queue :global(span){display:flex;flex-direction:column;font-weight:500}
+  .st-queue :global(em){font-style:normal;font-size:.76rem;color:var(--ink-soft);font-weight:400}
+  .st-queue :global(small){font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)}
+  .st-queue :global(li.new){background:var(--cobalt);color:#fff}
+  .st-queue :global(li.new em),.st-queue :global(li.new small){color:#DCE0FF}
+  .st-count-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem 2rem;align-items:end}
+  .st-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0}
+  .st-stats dt{font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)}
+  .st-stats dd{margin:.3rem 0 0;font-family:var(--serif);font-size:clamp(1.6rem,2.6vw,2.4rem);line-height:1;font-variant-numeric:tabular-nums}
+  .st-stats .zero dd{color:var(--cobalt)}
+  .bars{display:flex;align-items:flex-end;gap:.35rem;height:4.2rem}
+  .bars span{flex:1;height:var(--h);min-height:3px;background:var(--wall);border-radius:4px;transition:height .9s cubic-bezier(.2,.8,.2,1)}
   .bars span.on{background:var(--cobalt)}
   .c-axis{display:flex;justify-content:space-between;margin:.4rem 0 0;font-family:var(--mono);font-size:.62rem;color:var(--ink-soft)}
+
+  .wire{position:absolute;pointer-events:none;background-repeat:repeat;opacity:.55}
+  .w-h{left:100%;top:50%;width:var(--g);height:2px;background-image:linear-gradient(90deg,#fff 0 6px,transparent 6px 11px);background-size:11px 2px}
+  .w-v{top:100%;left:50%;height:var(--g);width:2px;background-image:linear-gradient(180deg,#fff 0 6px,transparent 6px 11px);background-size:2px 11px}
+  .wire::after{content:'';position:absolute;width:10px;height:10px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25);opacity:0;left:0;top:0}
+  .w-h.go::after{animation:run-h .5s ease-in forwards}
+  .w-v.go::after{animation:run-v .5s ease-in forwards}
+  @keyframes run-h{0%{opacity:1;left:0}90%{opacity:1}100%{opacity:0;left:100%}}
+  @keyframes run-v{0%{opacity:1;top:0}90%{opacity:1}100%{opacity:0;top:100%}}
+  .mx :global(.in){animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+  @keyframes blink{50%{opacity:.35}}
 
   .hx-copy{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(2.5rem,5vw,4rem)}
   .kicker{display:inline-flex;margin:0;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:.74rem;overflow:hidden}
@@ -538,15 +660,23 @@ const steps = [
     .menu-grid,.tx-grid,.how-grid,.door-head,.closing-grid,.rules-head{grid-template-columns:minmax(0,1fr)}
     .menu-head{position:static}
     .rules-list{grid-template-columns:1fr 1fr}
+    .mx-grid{grid-template-columns:1fr 1fr;grid-template-areas:"ask order" "cook cook" "count count"}
+    .st-order .wire{display:none}
+    .st-cook .w-v{display:block}
     .door-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:720px){
-    .hx-frame{height:clamp(26rem,78vh,36rem)}
-    .c-chart{display:none}
-    .c-chat{left:auto;right:1rem;width:min(15rem,70%);font-size:.8rem}
-    .hx-print,.tear-hole img{object-position:84% 50%}
-    .c-ticket{left:1rem;right:auto;width:min(15rem,70%);font-size:.8rem}
-    .hx-frame .placard{display:none}
+    .mx-rail{flex-wrap:wrap}
+    .mx-pills{order:3;width:100%;justify-content:space-between}
+    .mx-pills button{flex:1;padding:.5rem .3rem}
+    .mx-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"s"}
+    .st{grid-area:s;opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+    .st.on{opacity:1;visibility:visible;transition:opacity .35s .15s,visibility 0s .15s}
+    .mx .wire{display:none}
+    .st-chat{height:13rem}
+    .st-count-body{grid-template-columns:minmax(0,1fr)}
+    .st-stats{grid-template-columns:1fr 1fr}
+    .mx-note{text-align:left}
     .tx-art .placard{font-size:.64rem}
     .tx-art .placard span{font-size:.9rem}
     .m-line{grid-template-columns:minmax(0,1fr)}
@@ -560,5 +690,6 @@ const steps = [
   }
   @media (prefers-reduced-motion:reduce){
     .strip-track{animation:none}
+    .mx-live i,.mx :global(.typing i){animation:none}
   }
 </style>
