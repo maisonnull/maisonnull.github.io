@@ -1,19 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProofBanner from '../components/ProofBanner.astro';
-import { practices, waysToWork, collective, ordering, founding, aiFounding, houseRules, included, faq } from '../commissions';
+import { practices, ordering, founding, houseRules, faq } from '../commissions';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const steps = [
-  { name: 'Enquire', text: 'Tell us about the restaurant and what you need. We reply within two working days.' },
-  { name: 'Scope', text: 'We agree what is being set up, the price and the dates, in writing, before any work starts.' },
-  { name: 'Set up', text: 'Your menu, outlets and accounts are connected, and you see every screen before your guests do.' },
-  { name: 'Launch', text: 'It goes live in your name, on your accounts. You own everything, including the data and the files.' },
-  { name: 'Report', text: 'Every month, one page on what the AI did and what it brought in.' },
-];
 ---
-<Base title="Services" current="commissions" description="Restaurant ordering, AI Growth add-ons, Content Studio and AI Ops by Maison Null, with starting prices in SGD.">
-  <ProofBanner tag="Services · four practices, fixed prices" title="Services and prices" art="menu" pos="60% 40%">
-      <p class="lede">An AI studio for restaurants, in four practices. Every price is a starting point in Singapore dollars, before GST, and every project is quoted in writing before work begins.</p>
+<Base title="Services" current="commissions" description="Restaurant ordering, AI Growth add-ons and Content Studio by Maison Null, with starting prices in SGD.">
+  <ProofBanner tag="Services · three practices, fixed prices" title="Services and prices" art="menu" pos="60% 40%">
+      <p class="lede">An AI studio for restaurants, in three practices. Every price is a starting point in Singapore dollars, before GST, and every project is quoted in writing before work begins.</p>
       <ul class="index">
         {practices.map((p) => (
           <li><a href={p.link ? `${base}${p.link}` : `#${p.id}`}><span class="ix-n">{p.name}</span><span class="ix-p">{p.price}</span></a></li>
@@ -65,21 +58,23 @@ const steps = [
           <h2>{p.name}</h2>
           <p class="pr-sum">{p.summary}</p>
         </div>
-        <ul class="board">
-          {p.tiers.map((c) => (
-            <li class="item">
-              <div class="item-head">
-                <h3>{c.name}</h3>
-                <span class="dots" aria-hidden="true"></span>
-                <span class="price">{c.price}</span>
-              </div>
-              <p class="sum">{c.summary}</p>
-              <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
-              {c.time && <p class="time">{c.time}</p>}
-            </li>
-          ))}
-          {p.id === 'ai' && aiFounding.enabled && <li class="item ai-offer"><p>{aiFounding.text}</p><a class="textlink" href={`${base}/contact/`}>Claim a founding spot</a></li>}
-        </ul>
+        <div>
+          <ul class="board">
+            {p.tiers.map((c) => (
+              <li class="item">
+                <div class="item-head">
+                  <h3>{c.name}</h3>
+                  <span class="dots" aria-hidden="true"></span>
+                  <span class="price">{c.price}</span>
+                </div>
+                <p class="sum">{c.summary}</p>
+                <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
+                {c.time && <p class="time">{c.time}</p>}
+              </li>
+            ))}
+          </ul>
+          {p.more && <p class="more">{p.more} <a href={`${base}/contact/`}>Ask for a quote</a></p>}
+        </div>
       </div>
     </section>
   ))}
@@ -90,52 +85,9 @@ const steps = [
         <h2>House rules</h2>
         <p class="pr-sum">How the studio uses AI. Written into every contract.</p>
       </div>
-      <dl class="roles">
+      <dl class="rules-grid">
         {houseRules.map((r) => (<div><dt>{r.name}</dt><dd>{r.text}</dd></div>))}
       </dl>
-    </div>
-  </section>
-
-  <section class="section ways">
-    <div class="wrap">
-      <h2>Ways to work</h2>
-      <ul class="ways-grid">
-        {waysToWork.map((w) => (
-          <li><h3>{w.name}</h3><p class="w-price">{w.price}</p><p>{w.summary}</p></li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap pr-grid">
-      <div class="pr-head">
-        <h2>Who does the work</h2>
-        <p class="pr-sum">{collective.lede}</p>
-      </div>
-      <dl class="roles">
-        {collective.roles.map((r) => (<div><dt>{r.name}</dt><dd>{r.text}</dd></div>))}
-      </dl>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2>Every project includes</h2>
-      <dl class="included">
-        {included.map((i) => (<div><dt>{i.name}</dt><dd>{i.text}</dd></div>))}
-      </dl>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2>How a project works</h2>
-      <ol class="steps">
-        {steps.map((s) => (
-          <li><h3>{s.name}</h3><p>{s.text}</p></li>
-        ))}
-      </ol>
     </div>
   </section>
 
@@ -156,7 +108,7 @@ const steps = [
   <section class="section closing">
     <div class="wrap">
       <h2>Have something in mind?</h2>
-      <p class="lede-ink">Describe it in a sentence. That is enough to start.</p>
+      <p class="lede-ink">Describe it in a sentence. That is enough to start, even if it is not on this page.</p>
       <div class="btns"><a class="btn solid" href={`${base}/contact/`}>Start a project</a></div>
     </div>
   </section>
@@ -168,10 +120,6 @@ const steps = [
   .founding h2{font-size:clamp(1.5rem,2.8vw,2rem);margin-bottom:.4rem}
   .founding p{margin:0;max-width:60ch;color:var(--ink-soft)}
   .founding .btn{white-space:nowrap}
-  .included{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.5rem 2.5rem;margin:2rem 0 0}
-  .included div{border-top:1px solid var(--ink);padding-top:.9rem}
-  .included dt{font-family:var(--serif);font-size:1.3rem;margin-bottom:.35rem}
-  .included dd{margin:0;color:var(--ink-soft)}
   .faq-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem 4rem}
   .faq details{border-top:1px solid var(--line)}
   .faq details:last-child{border-bottom:1px solid var(--line)}
@@ -193,7 +141,7 @@ const steps = [
   .incl{margin:.9rem 0 0;padding-left:1.1rem;color:var(--ink-soft);columns:2;column-gap:2.5rem}
   .incl li{break-inside:avoid;margin-bottom:.3rem}
   .time{margin:.9rem 0 0;font-size:.95rem;color:var(--ink-soft)}
-  .index{list-style:none;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .index{list-style:none;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .index a{display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.25rem;background:var(--wall);text-decoration:none;height:100%}
   .index a:hover{background:var(--paper)}
   .ix-n{font-family:var(--serif);font-size:1.6rem;line-height:1.1}
@@ -204,26 +152,14 @@ const steps = [
   .pr-sum{margin:1rem 0 0;color:var(--ink-soft);max-width:34ch}
   .item-head h3{font-size:clamp(1.7rem,3vw,2.2rem)}
   .practice .btn{margin-top:1.6rem}
-  .ways{background:var(--paper);border-block:1px solid var(--line)}
-  .ai-offer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.6rem 1.5rem}
-  .ai-offer p{margin:0;max-width:54ch;font-weight:500}
   .rules{border-top:1px solid var(--line)}
-  .ways-grid{list-style:none;margin:2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem clamp(2rem,4vw,3rem)}
-  .ways-grid li{border-top:1px solid var(--ink);padding-top:1rem}
-  .ways-grid h3{font-size:1.6rem}
-  .w-price{margin:.3rem 0 .6rem;font-weight:600}
-  .ways-grid p:last-child{margin:0;color:var(--ink-soft)}
-  .roles{margin:0;display:grid;gap:0}
-  .roles div{border-top:1px solid var(--line);padding:1rem 0}
-  .roles div:first-child{border-top-color:var(--ink)}
-  .roles dt{font-family:var(--serif);font-size:1.6rem;margin-bottom:.25rem}
-  .roles dd{margin:0;color:var(--ink-soft)}
-  .steps{list-style:none;counter-reset:s;margin:2.2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem}
-  .steps li{counter-increment:s;border-top:1px solid var(--ink);padding-top:1rem}
-  .steps li::before{content:counter(s);font-family:var(--serif);font-size:2.6rem;line-height:1;display:block;margin-bottom:.6rem;color:var(--cobalt)}
-  .steps h3{font-size:1.3rem;margin-bottom:.4rem}
-  .steps p{margin:0;color:var(--ink-soft)}
-  @media (max-width:860px){.founding-inner,.faq-wrap,.pr-grid,.index,.ways-grid{grid-template-columns:minmax(0,1fr)}.price{white-space:normal}}
-  @media (max-width:860px){.steps{grid-template-columns:1fr 1fr}.incl{columns:1}}
-  @media (max-width:520px){.steps{grid-template-columns:1fr}.item-head{grid-template-columns:1fr}.dots{display:none}}
+  .rules-grid{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.5rem}
+  .rules-grid div{border-top:1px solid var(--line);padding:.9rem 0}
+  .rules-grid dt{font-family:var(--serif);font-size:1.35rem;margin-bottom:.2rem}
+  .rules-grid dd{margin:0;color:var(--ink-soft);font-size:.95rem}
+  .more{margin:1.4rem 0 0;color:var(--ink-soft)}
+  .more a{color:var(--ink)}
+  @media (max-width:860px){.founding-inner,.faq-wrap,.pr-grid,.index,.rules-grid{grid-template-columns:minmax(0,1fr)}.price{white-space:normal}}
+  @media (max-width:860px){.incl{columns:1}}
+  @media (max-width:520px){.item-head{grid-template-columns:1fr}.dots{display:none}}
 </style>

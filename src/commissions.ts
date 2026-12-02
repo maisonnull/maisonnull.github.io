@@ -1,7 +1,7 @@
 // Edit prices and wording here. The home page, the Services page and the Ordering page read from this file.
-// The studio is an AI studio for restaurants: four practices, each with a starting price and the tiers under it.
+// The studio is an AI studio for restaurants: three practices, each with a starting price and a short list of packages.
 export type Tier = { name: string; price: string; time?: string; summary: string; includes: string[] };
-export type Practice = { id: string; no: string; name: string; price: string; summary: string; items: string[]; tiers: Tier[]; link?: string };
+export type Practice = { id: string; no: string; name: string; price: string; summary: string; items: string[]; tiers: Tier[]; link?: string; more?: string };
 
 export const practices: Practice[] = [
   {
@@ -18,7 +18,7 @@ export const practices: Practice[] = [
     id: 'ai',
     no: '02',
     name: 'AI Growth',
-    price: 'from S$79 a month per outlet',
+    price: 'from S$149 a month per outlet',
     summary: 'AI that answers your guests, drafts your review replies and brings regulars back, working only from your own menu and orders.',
     items: ['A WhatsApp and web concierge', 'Review replies you approve in one tap', 'Win-back and slow-day promotions'],
     tiers: [
@@ -34,26 +34,15 @@ export const practices: Practice[] = [
         ],
       },
       {
-        name: 'Review Replies',
-        price: 'S$79 a month per outlet',
-        summary: 'Drafts a reply to every Google review in your voice. You approve each one before it is posted.',
-        includes: ['One-tap approval', 'A monthly summary of what guests keep mentioning'],
-      },
-      {
-        name: 'Win-back & Promos',
-        price: 'S$199 a month per outlet',
-        summary: 'Uses your order history to bring lapsed guests back and fill slow days, only for guests who opted in.',
-        includes: [
-          'Two WhatsApp or email campaigns a month',
-          'Results shown in your owner dashboard',
-          'WhatsApp message fees passed through at cost plus 20%',
-        ],
-      },
-      {
         name: 'Growth Pack',
         price: 'S$349 a month per outlet',
-        summary: 'All three, with a one-page report each month on what the AI did and what it brought in.',
-        includes: ['Concierge, Review Replies and Win-back & Promos', 'A monthly value report'],
+        summary: 'The concierge, plus review replies and win-back campaigns, with a one-page report each month on what the AI did and what it brought in.',
+        includes: [
+          'Everything in AI Concierge',
+          'A drafted reply to every Google review, posted only after you approve it',
+          'Two win-back or slow-day campaigns a month, to guests who opted in',
+          'A monthly value report',
+        ],
       },
     ],
   },
@@ -63,7 +52,7 @@ export const practices: Practice[] = [
     name: 'Content Studio',
     price: 'from S$900',
     summary: 'Photos, short videos and ads made with AI from your real dishes and your real venue, then finished by hand.',
-    items: ['Menu photos from your own shots', 'Short-form video and posting plans', 'Ad variations, with winners reshot by real creators'],
+    items: ['Menu photos from your own shots', 'Short-form video and a posting plan', 'Monthly content quoted on request'],
     tiers: [
       {
         name: 'Menu Visual Kit',
@@ -78,64 +67,10 @@ export const practices: Practice[] = [
         summary: 'A half-day shoot at your venue, turned into 12 short videos with captions and a 30-day posting plan.',
         includes: ['AI editing and variations from your own footage', 'Any AI voiceover labelled as AI'],
       },
-      {
-        name: 'Studio Monthly',
-        price: 'S$2,200 a month',
-        time: 'Three-month minimum',
-        summary: 'A steady stream of content: 16 short videos and 20 photos a month, with a shoot every quarter.',
-        includes: ['Captions and a content calendar', 'A monthly performance report'],
-      },
-      {
-        name: 'Studio Monthly Plus',
-        price: 'S$3,800 a month',
-        time: 'Three-month minimum',
-        summary: '30 pieces a month, including 10 ad variations, with your paid social run for you.',
-        includes: ['Ad spend is yours and billed separately', 'Winning ads reshot with real creators'],
-      },
-      {
-        name: 'Ad Testing Pack',
-        price: 'S$2,500 + creator fees',
-        summary: 'Twenty versions of one ad to find what works, then the best two reshot by a real creator.',
-        includes: ['Creator fees and usage rights passed through at cost', 'Sponsorship disclosed by every creator'],
-      },
     ],
-  },
-  {
-    id: 'ops',
-    no: '04',
-    name: 'AI Ops',
-    price: 'from S$1,500',
-    summary: 'For the work behind the counter: find where AI saves real hours, then build it and keep it running.',
-    items: ['An audit with a written plan', 'Hands-on workshops for your team', 'Custom workflows and agents'],
-    tiers: [
-      {
-        name: 'AI Opportunity Audit',
-        price: 'S$1,500',
-        summary: 'Half a day with your team, then a written plan of where AI is worth it and where it is not.',
-        includes: ['Credited in full against a build within 60 days'],
-      },
-      {
-        name: 'Team workshop',
-        price: 'S$2,500',
-        summary: 'A hands-on half day for up to 12 people, on the tools and habits that fit your business.',
-        includes: ['Built around your own tasks, not generic demos'],
-      },
-      {
-        name: 'Workflow or agent build',
-        price: 'from S$4,500 + S$400 to S$1,200 a month',
-        summary: 'A workflow or agent built into the systems you already use, with a care plan that keeps it working.',
-        includes: ['Larger builds quoted from S$8,000', 'Finance and web3 work led by a specialist from the collective'],
-      },
-    ],
+    more: 'Need a steady stream every month? Monthly content plans are quoted on request.',
   },
 ];
-
-// The first restaurants to take the Growth Pack. Set enabled to false to hide it everywhere.
-export const aiFounding = {
-  enabled: true,
-  slots: 5,
-  text: 'The first 5 restaurants get the Growth Pack free for 60 days, then S$249 a month for the rest of their first year, in exchange for letting us publish the results.',
-};
 
 // House rules: how the studio uses AI. Written into every contract.
 export const houseRules = [
@@ -145,13 +80,6 @@ export const houseRules = [
   { name: 'Labelled where it matters', text: 'AI disclosure is switched on for every TikTok and Meta ad, and paid creators disclose that they are paid.' },
   { name: 'Your guests, your data', text: 'Every chat shows a privacy notice, and promotions go only to guests who opted in, in line with the PDPA.' },
   { name: 'You approve every claim', text: 'Nothing goes out in your name until you have signed it off.' },
-];
-
-// Ways to work, whatever the practice.
-export const waysToWork = [
-  { name: 'A fixed-price project', price: 'Quoted in writing', summary: 'Scope, price and dates agreed before work starts.' },
-  { name: 'A monthly plan', price: 'From S$79 a month', summary: 'AI add-ons and content retainers, with a report every month on what they did.' },
-  { name: 'Half-day blocks', price: 'S$800 a block', summary: 'For anything outside the scope, booked in fixed blocks instead of by the hour.' },
 ];
 
 // The collective: specialists called in when a project needs them. Roles only, no names.
@@ -219,46 +147,30 @@ export const founding = {
   discount: '30% off',
   slots: 3,
   terms: 'in exchange for permission to feature the finished work as a case study, and a short honest testimonial',
+  text: 'The first 3 restaurants get 30% off the ordering setup, in exchange for letting us publish how it went.',
 };
-
-// What every commission comes with, whatever the size.
-export const included = [
-  { name: 'A fixed price, in writing', text: 'Scope, price and dates are agreed before work starts. No surprise invoices.' },
-  { name: 'You own all of it', text: 'Accounts, data, footage and files are yours from day one.' },
-  { name: 'A report every month', text: 'One page on what the AI did and what it brought in, so the value is never a guess.' },
-  { name: 'House rules in the contract', text: 'No fake people, no faked food, and nothing goes out without your sign-off.' },
-  { name: 'Built for phones first', text: 'Your guests order, chat and scroll on their phones, so that is where it is designed first.' },
-];
 
 // Common questions. Edit freely; the Services page lists them in this order.
 export const faq = [
   {
     q: 'Can I use the AI add-ons without the ordering platform?',
-    a: "Not yet. They work from the platform's live menu, hours and orders, which is what keeps their answers right. Content Studio and AI Ops work for any business.",
+    a: "Not yet. They work from the platform's live menu, hours and orders, which is what keeps their answers right. Content Studio works for any restaurant.",
   },
   {
     q: 'Will my guests know they are talking to AI?',
     a: 'Yes. The concierge says it is an assistant, shows a privacy notice, and hands over to your staff for anything it cannot answer from your own data.',
   },
   {
-    q: 'Do you make AI influencer or avatar ads?',
-    a: 'No. AI is used to try many versions of an ad quickly. The ones that work are reshot with real creators, who disclose that they are paid.',
-  },
-  {
     q: 'How long does it take?',
-    a: 'AI add-ons are switched on once your outlet is live on the ordering platform. Content sprints, ordering setups and builds get their dates in the written scope before anything starts.',
+    a: 'AI add-ons are switched on once your outlet is live on the ordering platform. Ordering setups and content shoots get their dates in the written scope before anything starts.',
   },
   {
     q: 'Do I own the work?',
     a: 'Yes. Your accounts, customer data, footage and files are yours. If you ever leave, you take them with you.',
   },
   {
-    q: 'Do you still build websites?',
-    a: 'Only as part of the ordering platform, as part of an AI build, or as care for existing clients.',
-  },
-  {
-    q: 'Who works on my project?',
-    a: "The studio's lead designs and builds most projects from start to finish. When one needs web3, finance or agency expertise, a specialist from the collective joins it. You still deal with one lead, one contract and one invoice.",
+    q: 'Can you help with something not listed here?',
+    a: 'Often, yes, if it is for a restaurant: AI for the work behind the counter, a custom workflow, or a team session on AI tools. Describe it in a sentence and we will quote it in writing.',
   },
   {
     q: 'How does payment work?',

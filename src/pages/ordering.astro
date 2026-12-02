@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProofBanner from '../components/ProofBanner.astro';
-import { ordering, founding, orderingFaq, practices, aiFounding } from '../commissions';
+import { ordering, founding, orderingFaq, practices } from '../commissions';
 const ai = practices.find((p) => p.id === 'ai')!;
 import { studio } from '../config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -44,7 +44,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           </li>
         ))}
       </ul>
-      {aiFounding.enabled && <p class="ad-offer">{aiFounding.text}</p>}
       <p class="ad-rules">The concierge answers only from your live menu, and allergen questions always go to your staff. <a href={`${base}/commissions/#house-rules`}>Read the house rules</a></p>
     </div>
   </section>
@@ -125,7 +124,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .ad-price{display:block;margin-top:.4rem;font-weight:600}
   .ad-list p{margin:.8rem 0 0;font-size:.95rem}
   .ad-list ul{margin:.7rem 0 0;padding-left:1.1rem;font-size:.88rem;color:var(--ink-soft)}
-  .ad-offer{margin:1.8rem 0 0;font-weight:600}
   .ad-rules{margin:.6rem 0 0;color:var(--ink-soft);font-size:.95rem}
   .lede-ink{font-size:1.2rem;color:var(--ink-soft);margin:1rem 0 0}
   @media (max-width:1100px){.ad-list{grid-template-columns:1fr 1fr}}
