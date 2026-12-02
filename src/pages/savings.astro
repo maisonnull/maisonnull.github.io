@@ -1,0 +1,150 @@
+---
+// The pickup savings calculator: what the delivery apps take on orders guests collect themselves,
+// against the same orders on the restaurant's own ordering site.
+// Delivery orders still need a rider, so they stay on the apps and are left out of the sum.
+import Base from '../layouts/Base.astro';
+import ProofBanner from '../components/ProofBanner.astro';
+import { ordering } from '../commissions';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const plan = ordering.packages[0];
+// Read from the Order Online package so the calculator follows any price change.
+const setup = Number(plan.setup.replace(/[^0-9.]/g, ''));
+const monthly = Number(plan.monthly.replace(/[^0-9.]/g, ''));
+const feeRate = 2; // A blended estimate of HitPay or Stripe fees across PayNow and cards, in percent.
+---
+<Base title="Pickup savings" current="savings" description="Work out what GrabFood and foodpanda take on your pickup orders, and what the same orders would cost on your own commission-free ordering site.">
+  <ProofBanner tag="Calculator · pickup orders" title="What pickup is costing you" art="screens" pos="60% 30%">
+    <p class="lede">Delivery needs a rider, so those orders stay on the apps. But every order a guest collects themselves is paying the apps commission for a delivery that never happened. Put in your numbers and see what moving those orders to your own site would save.</p>
+  </ProofBanner>
+
+  <section class="section calc-sec">
+    <div class="wrap calc" data-calc data-setup={setup} data-monthly={monthly} data-fee={feeRate}>
+      <form class="inputs" onsubmit="return false">
+        <div class="field">
+          <label for="c-sales">Monthly sales on GrabFood and foodpanda</label>
+          <div class="money"><span>S$</span><input id="c-sales" type="number" inputmode="numeric" min="0" step="500" value="20000" /></div>
+        </div>
+        <div class="field">
+          <label for="c-pickup">Share of those that are pickup or self-collect <output for="c-pickup" data-out="pickup">25%</output></label>
+          <input id="c-pickup" type="range" min="0" max="100" step="5" value="25" />
+          <p class="hint">Count orders guests collect themselves, or would if ordering from you was as easy. Your app statements show the split.</p>
+        </div>
+        <div class="field">
+          <label for="c-rate">Commission the apps take on those orders <output for="c-rate" data-out="rate">30%</output></label>
+          <input id="c-rate" type="range" min="5" max="40" step="1" value="30" />
+          <p class="hint">Check your latest statement. Rates differ by plan and by order type.</p>
+        </div>
+        <div class="field">
+          <label for="c-outlets">Outlets</label>
+          <input id="c-outlets" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" />
+        </div>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <p class="r-tag">Every month, on pickup orders</p>
+        <dl class="r-lines">
+          <div><dt>Commission to the apps today</dt><dd data-r="now">S$0</dd></div>
+          <div><dt>On your own site: S${monthly} per outlet, plus about {feeRate}% in payment fees</dt><dd data-r="own">S$0</dd></div>
+        </dl>
+        <p class="r-big"><span>You keep</span><b data-r="save">S$0</b><small>a month</small></p>
+        <p class="r-foot" data-r="foot">&nbsp;</p>
+        <div class="btns">
+          <a class="btn solid" href={`${base}/contact/`} data-send>Send me these numbers</a>
+          <a class="textlink" href={`${base}/ordering/`}>See the ordering platform</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section notes-sec">
+    <div class="wrap notes">
+      <h2>How the sum works</h2>
+      <ul>
+        <li>Only pickup orders count. Delivery orders keep going through the apps, because they need the apps' riders.</li>
+        <li>On your own site, you pay a fixed S${monthly} a month per outlet (Order Online) and the payment fees, which go straight to HitPay or Stripe. The studio takes no commission.</li>
+        <li>Payment fees are an estimate of about {feeRate}%, blended across PayNow and cards. Your exact rate depends on your HitPay or Stripe plan.</li>
+        <li>The S${setup.toLocaleString('en-SG')} setup is a one-off. It is not in the monthly sum, but the payback line shows how quickly it is covered.</li>
+        <li>Moving guests takes time. A QR sign at the counter and a note in each bag help, but expect the share to grow over a few months, not overnight.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc]');
+  if (root) {
+    const setup = Number(root.dataset.setup), monthly = Number(root.dataset.monthly), fee = Number(root.dataset.fee) / 100;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const sales = $<HTMLInputElement>('#c-sales'), pickup = $<HTMLInputElement>('#c-pickup');
+    const rate = $<HTMLInputElement>('#c-rate'), outlets = $<HTMLInputElement>('#c-outlets');
+    const out = (k: string) => $(`[data-r="${k}"]`);
+    const send = $<HTMLAnchorElement>('[data-send]');
+    const money = (n: number) => 'S$' + Math.round(n).toLocaleString('en-SG');
+    const num = (el: HTMLInputElement, min: number, max: number) => Math.min(max, Math.max(min, Number(el.value) || 0));
+    let sent = false;
+
+    const update = () => {
+      const s = num(sales, 0, 10_000_000), p = num(pickup, 0, 100) / 100, r = num(rate, 0, 100) / 100, o = Math.round(num(outlets, 1, 50));
+      $('[data-out="pickup"]').textContent = `${Math.round(p * 100)}%`;
+      $('[data-out="rate"]').textContent = `${Math.round(r * 100)}%`;
+      const moved = s * p;
+      const now = moved * r;
+      const own = monthly * o + moved * fee;
+      const save = now - own;
+      out('now').textContent = money(now);
+      out('own').textContent = money(own);
+      out('save').textContent = save > 0 ? money(save) : 'S$0';
+      root.classList.toggle('is-loss', save <= 0);
+      out('foot').textContent = save > 0
+        ? `That is ${money(save * 12)} a year. The ${money(setup)} setup is covered in ${Math.max(1, Math.ceil(setup / save))} month${Math.ceil(setup / save) > 1 ? 's' : ''}.`
+        : 'At these numbers the apps cost you less than your own site would. Your pickup volume is too small for this to pay yet.';
+      const brief = save > 0
+        ? `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% pickup, ${o} outlet${o > 1 ? 's' : ''}. The calculator says I could keep about ${money(save)} a month.`
+        : `About ${money(s)} a month on delivery apps, ${Math.round(p * 100)}% pickup, ${o} outlet${o > 1 ? 's' : ''}.`;
+      send.href = `${send.pathname}?brief=${encodeURIComponent(brief)}`;
+    };
+    root.addEventListener('input', update);
+    send.addEventListener('click', () => { if (!sent) { sent = true; (window as any).mnTrack?.('savings-sent', 'Sent numbers from the savings calculator'); } });
+    update();
+  }
+</script>
+
+<style>
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+  .inputs{display:grid;gap:1.8rem}
+  .field label{display:flex;justify-content:space-between;gap:1rem;font-weight:500;margin-bottom:.6rem}
+  .field output{font-family:var(--mono);color:var(--cobalt);font-weight:400}
+  .hint{margin:.5rem 0 0;font-size:.88rem;color:var(--ink-soft);max-width:48ch}
+  .money{display:flex;align-items:center;border:1px solid var(--ink);border-radius:10px;background:var(--paper);overflow:hidden}
+  .money span{padding:0 .2rem 0 1rem;font-family:var(--mono);color:var(--ink-soft)}
+  .money input,#c-outlets{width:100%;border:0;background:transparent;font:500 1.6rem/1 var(--sans);padding:.8rem 1rem .8rem .4rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  #c-outlets{max-width:8rem;border:1px solid var(--ink);border-radius:10px;background:var(--paper);padding-left:1rem}
+  .money:focus-within,#c-outlets:focus{outline:2px solid var(--cobalt);outline-offset:2px}
+  .money input:focus{outline:none}
+  input[type="range"]{width:100%;accent-color:var(--cobalt);height:1.6rem}
+
+  .result{position:sticky;top:6rem;background:var(--cobalt);color:#fff;border-radius:18px;padding:clamp(1.4rem,3vw,2.2rem)}
+  .r-tag{margin:0 0 1rem;font-family:var(--mono);font-size:.78rem;color:#C9CFFF}
+  .r-lines{margin:0}
+  .r-lines div{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:.8rem 0;border-top:1px solid rgba(255,255,255,.3)}
+  .r-lines dt{color:#DCE0FF;font-size:.95rem;max-width:30ch}
+  .r-lines dd{margin:0;font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .r-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem;margin:1.2rem 0 0;padding:1.3rem 1.4rem;background:var(--paper);color:var(--ink);border-radius:12px}
+  .r-big span{width:100%;font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
+  .r-big b{font-family:var(--serif);font-weight:400;font-size:clamp(3.2rem,7vw,5rem);line-height:1;color:var(--cobalt);font-variant-numeric:tabular-nums}
+  .r-big small{color:var(--ink-soft)}
+  .is-loss .r-big b{color:var(--ink-soft)}
+  .r-foot{margin:1rem 0 0;color:#DCE0FF;min-height:3em}
+  .result .btns{margin-top:1.4rem}
+  .result .btn.solid{background:#fff;color:var(--ink);border-color:#fff}
+  .result .btn.solid:hover{background:var(--paper)}
+  .result .textlink{color:#fff;text-decoration-color:rgba(255,255,255,.5)}
+
+  .notes-sec{border-top:1px solid var(--line)}
+  .notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem clamp(2.5rem,5vw,5rem)}
+  .notes h2{font-size:clamp(2rem,3.6vw,2.8rem)}
+  .notes ul{margin:0;padding:0;list-style:none}
+  .notes li{padding:.9rem 0;border-top:1px solid var(--line);color:var(--ink-soft);max-width:62ch}
+  .notes li:first-child{border-top-color:var(--ink)}
+  @media (max-width:860px){.calc,.notes{grid-template-columns:minmax(0,1fr)}.result{position:static}}
+</style>

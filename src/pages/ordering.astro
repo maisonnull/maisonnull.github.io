@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <Base title="Restaurant ordering" current="ordering" description="Online and table ordering for restaurants in Singapore, with payments into your own account and no commission on any order.">
   <ProofBanner tag="Practice 01 · ordering" title="Restaurant ordering" art="screens" pos="60% 30%">
       <p class="lede">{ordering.summary} One fixed setup fee, one fixed monthly fee per outlet.</p>
-    <a class="back" href={`${base}/commissions/`}>All services</a>
+    <p class="banner-links"><a class="back" href={`${base}/savings/`}>Work out what pickup is costing you</a><a class="back" href={`${base}/commissions/`}>All services</a></p>
   </ProofBanner>
 
   <section class="section">
@@ -26,6 +26,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         ))}
       </ul>
       <ul class="pack-notes">{ordering.notes.map((n) => <li>{n}</li>)}</ul>
+      <p class="calc-cta">Paying the apps commission on orders guests collect themselves? <a class="textlink" href={`${base}/savings/`}>Work out what it costs you</a></p>
     </div>
   </section>
 
@@ -88,6 +89,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </Base>
 <style>
   .back{display:inline-block;margin-top:1.2rem;color:var(--ink-soft)}
+  .banner-links{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin:0}
+  .banner-links .back:first-child{color:var(--cobalt);font-weight:500}
+  .calc-cta{margin:2rem 0 0;padding:1.1rem 1.3rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink-soft)}
+  .calc-cta .textlink{color:var(--ink);margin-left:.3rem}
   .packs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
   .pack{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.5rem}
   .pack h2{font-size:clamp(1.8rem,2.8vw,2.3rem)}
