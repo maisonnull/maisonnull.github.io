@@ -101,12 +101,14 @@ export const ordering = {
       name: 'Order Online',
       setup: 'S$3,800',
       monthly: 'S$129 a month per outlet',
+      live: 'Live in about 4 weeks',
       summary: 'Your own ordering site for pickup, and for delivery if you run your own riders.',
       includes: [
         'A landing page for the restaurant',
         'Pickup orders online, and delivery orders for your own riders or drivers',
         'PayNow and cards through your own HitPay or Stripe account',
         'A menu you edit yourself',
+        'New orders on any phone or tablet, with a sound alert',
         'An owner dashboard: sales by hour, day, item and channel, and repeat customers',
       ],
     },
@@ -114,10 +116,11 @@ export const ordering = {
       name: 'Dine-in + Online',
       setup: 'S$6,800',
       monthly: 'S$199 a month per outlet',
+      live: 'Live in about 6 weeks',
       summary: 'Everything in Order Online, plus ordering at the table.',
       includes: [
         'Table QR ordering: guests order and pay from their seat',
-        'A kitchen screen that shows new orders as they arrive',
+        'A kitchen screen with tickets, prep times and order status',
         'Sales by table and by outlet on the dashboard',
       ],
     },
@@ -125,6 +128,7 @@ export const ordering = {
       name: 'Group',
       setup: 'from S$12,000',
       monthly: 'S$349 a month, plus S$99 per extra outlet',
+      live: 'Timeline set in the written scope, usually 8 to 12 weeks',
       summary: 'Everything in Dine-in + Online, for restaurants with several outlets.',
       includes: [
         'A loyalty programme',
@@ -193,7 +197,27 @@ export const orderingFaq = [
     a: 'You do. Orders and customer details belong to the restaurant, with a privacy notice, marketing consent and deletion on request handled in line with the PDPA.',
   },
   {
+    q: 'How long does it take to go live?',
+    a: 'About 4 weeks for Order Online and 6 weeks for Dine-in + Online. Group timelines are set in the scope, usually 8 to 12 weeks. The clock starts once we have your menu, prices, logo and photos, and your HitPay or Stripe account is open. The launch date is written into the scope before work starts.',
+  },
+  {
+    q: 'What does the monthly fee cover?',
+    a: 'Hosting, security updates, payment and platform upkeep, bug fixes, and support. Menu, price and hours changes you make yourself, any time. New features or redesigns are quoted separately.',
+  },
+  {
+    q: 'What if something breaks during service?',
+    a: 'Message the support contact you get at launch. If online ordering is down, we reply the same day, between 10am and 10pm. Everything else gets a reply within 2 working days. If ordering is ever down, guests can still order at the counter.',
+  },
+  {
+    q: 'Is there a contract, and can I cancel?',
+    a: 'The monthly plan has a 3-month minimum, then runs month to month. Cancel any time after that with 30 days of notice. When you leave, you keep your domain, your payment account and an export of your menu, orders and customers.',
+  },
+  {
+    q: 'Do I need to buy any hardware?',
+    a: 'No special hardware. New orders and the kitchen screen run in a browser on any phone or tablet you already have. Receipt printers can be added on Dine-in and Group, quoted separately.',
+  },
+  {
     q: 'How does payment for the setup work?',
-    a: 'Half when the scope is agreed, half at launch, by bank transfer or PayNow.',
+    a: 'Half when the scope is agreed, half at launch, by bank transfer or PayNow. The setup includes two rounds of design changes. The first payment is not refundable once work has started.',
   },
 ];

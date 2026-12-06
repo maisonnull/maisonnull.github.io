@@ -34,6 +34,7 @@ const offerPrice = (setup: string) => {
             <p class="pack-price"><span>{p.setup}</span> setup</p>
             {founding.enabled && <p class="pack-offer">{offerPrice(p.setup)} for the first {founding.slots} restaurants</p>}
             <p class="pack-monthly">{p.monthly}</p>
+            {p.live && <p class="pack-live">{p.live}</p>}
             <p class="pack-sum">{p.summary}</p>
             <ul class="pack-incl">{p.includes.map((i) => <li>{i}</li>)}</ul>
           </li>
@@ -114,6 +115,7 @@ const offerPrice = (setup: string) => {
   .pack-offer{margin:.35rem 0 0;font-size:.9rem;font-weight:500;color:var(--cobalt)}
   .pack-price span{font-weight:600;font-size:1.35rem;color:var(--ink)}
   .pack-monthly{margin:.2rem 0 0;font-weight:600}
+  .pack-live{margin:.6rem 0 0;font-family:var(--mono);font-size:.74rem;color:var(--ink-soft)}
   .pack-sum{margin:1rem 0 0}
   .pack-incl{margin:.8rem 0 0;padding-left:1.1rem;color:var(--ink-soft)}
   .pack-incl li{margin-bottom:.3rem}
