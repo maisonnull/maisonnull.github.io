@@ -6,9 +6,15 @@ import { ordering, founding, orderingFaq, practices } from '../commissions';
 const ai = practices.find((p) => p.id === 'ai')!;
 import { studio } from '../config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Launch-offer price for each package, worked out from its setup fee so it follows any price change.
+const off = Number(founding.discount.replace(/[^0-9]/g, '')) / 100;
+const offerPrice = (setup: string) => {
+  const n = Number(setup.replace(/[^0-9.]/g, ''));
+  return `${setup.startsWith('from') ? 'from ' : ''}S$${Math.round(n * (1 - off)).toLocaleString('en-SG')}`;
+};
 ---
 <Base title="Restaurant ordering" current="ordering" description="Online and table ordering for restaurants in Singapore, with payments into your own account and no commission on any order.">
-  <ProofBanner tag="Practice 01 · ordering" title="Restaurant ordering" art="screens" pos="60% 30%">
+  <ProofBanner tag="For restaurants in Singapore" title="Restaurant ordering" art="screens" pos="60% 30%" note="">
       <p class="lede">{ordering.summary} One fixed setup fee, one fixed monthly fee per outlet.</p>
     <p class="banner-links"><a class="back" href={`${base}/savings/`}>Work out what pickup is costing you</a><a class="back" href={`${base}/commissions/`}>All services</a></p>
   </ProofBanner>
@@ -17,17 +23,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <section class="section">
     <div class="wrap">
+      <div class="packs-head">
+        <h2>Packages and prices</h2>
+        <p>Prices in Singapore dollars, before GST. Every quote is fixed and in writing before work starts.</p>
+      </div>
       <ul class="packs">
         {ordering.packages.map((p) => (
           <li class="pack">
-            <h2>{p.name}</h2>
+            <h3>{p.name}</h3>
             <p class="pack-price"><span>{p.setup}</span> setup</p>
+            {founding.enabled && <p class="pack-offer">{offerPrice(p.setup)} for the first {founding.slots} restaurants</p>}
             <p class="pack-monthly">{p.monthly}</p>
             <p class="pack-sum">{p.summary}</p>
             <ul class="pack-incl">{p.includes.map((i) => <li>{i}</li>)}</ul>
           </li>
         ))}
       </ul>
+      {founding.enabled && (
+        <div class="offer">
+          <p class="f-tag">Launch offer</p>
+          <div>
+            <h3>{founding.discount} the setup fee for the first {founding.slots} restaurants.</h3>
+            <p>In exchange for a case study of how ordering went once it was live.</p>
+          </div>
+          <a class="btn solid" href={`${base}/contact/`}>Claim a spot</a>
+        </div>
+      )}
       <ul class="pack-notes">{ordering.notes.map((n) => <li>{n}</li>)}</ul>
       <p class="calc-cta">Paying the apps commission on orders guests collect themselves? <a class="textlink" href={`${base}/savings/`}>Work out what it costs you</a></p>
     </div>
@@ -51,19 +72,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <p class="ad-rules">The concierge answers only from your live menu, and allergen questions always go to your staff. <a href={`${base}/commissions/#house-rules`}>Read the house rules</a></p>
     </div>
   </section>
-
-  {founding.enabled && (
-    <section class="offer">
-      <div class="wrap offer-inner">
-        <p class="f-tag">Launch offer</p>
-        <div>
-          <h2>{founding.discount} the setup fee for the first {founding.slots} restaurants.</h2>
-          <p>In exchange for a case study of how ordering went once it was live.</p>
-        </div>
-        <a class="btn solid" href={`${base}/contact/`}>Claim a spot</a>
-      </div>
-    </section>
-  )}
 
   <section class="section">
     <div class="wrap faq-wrap">
@@ -98,8 +106,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .calc-cta .textlink{color:var(--ink);margin-left:.3rem}
   .packs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
   .pack{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.5rem}
-  .pack h2{font-size:clamp(1.8rem,2.8vw,2.3rem)}
+  .packs-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 3rem;align-items:end;margin-bottom:2rem}
+  .packs-head h2{font-size:clamp(2.2rem,4.5vw,3.6rem)}
+  .packs-head p{margin:0;color:var(--ink-soft);max-width:46ch}
+  .pack h3{font-size:clamp(1.8rem,2.8vw,2.3rem)}
   .pack-price{margin:.8rem 0 0;color:var(--ink-soft)}
+  .pack-offer{margin:.35rem 0 0;font-size:.9rem;font-weight:500;color:var(--cobalt)}
   .pack-price span{font-weight:600;font-size:1.35rem;color:var(--ink)}
   .pack-monthly{margin:.2rem 0 0;font-weight:600}
   .pack-sum{margin:1rem 0 0}
@@ -107,10 +119,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .pack-incl li{margin-bottom:.3rem}
   .pack-notes{margin:2rem 0 0;padding-left:1.1rem;max-width:62ch;color:var(--ink-soft)}
   .pack-notes li{margin-bottom:.3rem}
-  .offer{background:var(--paper);border-block:1px solid var(--line)}
-  .offer-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem 2.5rem;align-items:center;padding-top:2.2rem;padding-bottom:2.2rem}
+  .offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem 2.5rem;align-items:center;margin-top:1.5rem;padding:1.5rem 1.6rem;background:var(--paper);border:1px solid var(--cobalt);border-radius:14px}
   .f-tag{margin:0;font-weight:600;color:var(--cobalt);white-space:nowrap}
-  .offer h2{font-size:clamp(1.5rem,2.8vw,2rem);margin-bottom:.4rem}
+  .offer h3{font-size:clamp(1.4rem,2.4vw,1.8rem);margin-bottom:.3rem}
   .offer p{margin:0;max-width:60ch;color:var(--ink-soft)}
   .offer .btn{white-space:nowrap}
   .faq-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem 4rem}
@@ -135,5 +146,5 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .ad-rules{margin:.6rem 0 0;color:var(--ink-soft);font-size:.95rem}
   .lede-ink{font-size:1.2rem;color:var(--ink-soft);margin:1rem 0 0}
   @media (max-width:1100px){.ad-list{grid-template-columns:1fr 1fr}}
-  @media (max-width:860px){.packs,.offer-inner,.faq-wrap,.ad-head,.ad-list{grid-template-columns:1fr}}
+  @media (max-width:860px){.packs,.packs-head,.offer,.faq-wrap,.ad-head,.ad-list{grid-template-columns:1fr}}
 </style>

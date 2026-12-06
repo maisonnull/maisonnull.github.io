@@ -18,7 +18,7 @@ const [w, h] = art === 'menu' ? [2400, 1800] : [2400, 1320];
   <div class="wrap">
     <div class="pb-frame">
       <img class="pb-print" src={src} width={w} height={h} alt="" style={`object-position:${pos}`} />
-      <p class="pb-note">{note}</p>
+      {note && <p class="pb-note">{note}</p>}
       <div class="pb-card">
         <p class="pb-tag">{tag}</p>
         <h1>{title}</h1>
