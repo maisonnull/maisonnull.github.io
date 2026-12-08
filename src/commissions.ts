@@ -120,7 +120,7 @@ export const ordering = {
       summary: 'Everything in Order Online, plus ordering at the table.',
       includes: [
         'Table QR ordering: guests order and pay from their seat',
-        'A kitchen screen with tickets, prep times and order status',
+        'A kitchen screen instead of paper tickets: every order on one tablet, with timers, and one tap to mark it ready',
         'Sales by table and by outlet on the dashboard',
       ],
     },
@@ -211,6 +211,10 @@ export const orderingFaq = [
   {
     q: 'Is there a contract, and can I cancel?',
     a: 'The monthly plan has a 3-month minimum, then runs month to month. Cancel any time after that with 30 days of notice. When you leave, you keep your domain, your payment account and an export of your menu, orders and customers.',
+  },
+  {
+    q: 'What is the kitchen screen?',
+    a: 'A tablet in the kitchen that replaces paper tickets. Every order, from a table QR code, pickup or delivery, appears as a ticket with the table number or pickup name, each item, its options and any notes. Cooks tap a ticket to start it and tap again when it is ready, and the guest sees it is ready on their order page. A ticket changes colour when it has waited too long, and the dashboard records how long orders take. Order Online has the simpler version: new orders pop up on a phone or tablet with a sound alert, without tickets or timers.',
   },
   {
     q: 'Do I need to buy any hardware?',
