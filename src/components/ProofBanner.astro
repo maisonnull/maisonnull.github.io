@@ -8,7 +8,7 @@ interface Props {
   pos?: string;                      // object-position for the print
   note?: string;                     // small placard on the print
 }
-const { title, tag, art = 'screens', pos = '50% 50%', note = 'Demo screens · by Maison Null' } = Astro.props;
+const { title, tag, art = 'screens', pos = '50% 50%', note = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // A calm print: pale, small dots that fade out behind the title card. 'menu' is the taller sheet.
 const src = art === 'menu' ? `${base}/art/calm-machine-tall.webp` : `${base}/art/calm-machine-wide.webp`;

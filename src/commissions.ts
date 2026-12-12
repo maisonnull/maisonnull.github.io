@@ -166,7 +166,7 @@ export const faq = [
   },
   {
     q: 'How long does it take?',
-    a: 'AI add-ons are switched on once your outlet is live on the ordering platform. Ordering setups and content shoots get their dates in the written scope before anything starts.',
+    a: 'Ordering goes live in about 4 weeks for Order Online and 6 weeks for Dine-in + Online, once we have your menu, photos and payment account. AI add-ons are switched on once your outlet is live. Every project, including content shoots, gets its dates in the written scope before anything starts.',
   },
   {
     q: 'Do I own the work?',
@@ -178,7 +178,7 @@ export const faq = [
   },
   {
     q: 'How does payment work?',
-    a: 'Half when the scope is agreed, half at launch, by bank transfer or PayNow. Monthly plans are billed monthly.',
+    a: 'Half when the scope is agreed, half at launch, by bank transfer or PayNow. Two rounds of design changes are included, and the first payment is not refundable once work has started. Monthly plans are billed monthly, with a 3-month minimum.',
   },
 ];
 
