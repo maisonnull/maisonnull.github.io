@@ -68,8 +68,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                   <span class="price">{c.price}</span>
                 </div>
                 <p class="sum">{c.summary}</p>
-                <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
                 {c.time && <p class="time">{c.time}</p>}
+                <ul class="incl">{c.includes.map((i) => <li>{i}</li>)}</ul>
               </li>
             ))}
           </ul>
@@ -91,7 +91,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     </div>
   </section>
 
-  <section class="section">
+  <section class="section faq-sec">
     <div class="wrap faq-wrap">
       <h2>Questions</h2>
       <div class="faq">
@@ -116,11 +116,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <style>
   .founding{background:var(--paper);border-block:1px solid var(--line)}
   .founding-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem 2.5rem;align-items:center;padding-top:2.2rem;padding-bottom:2.2rem}
-  .f-tag{margin:0;font-weight:600;color:var(--cobalt);white-space:nowrap}
+  .f-tag{margin:0;font-weight:600;color:var(--cobalt);white-space:nowrap;align-self:start;padding-top:.35rem}
   .founding h2{font-size:clamp(1.5rem,2.8vw,2rem);margin-bottom:.4rem}
   .founding p{margin:0;max-width:60ch;color:var(--ink-soft)}
   .founding .btn{white-space:nowrap}
-  .faq-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem 4rem}
+  .faq-sec{border-top:1px solid var(--line)}
+  .faq-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem clamp(2.5rem,5vw,5rem)}
   .faq details{border-top:1px solid var(--line)}
   .faq details:last-child{border-bottom:1px solid var(--line)}
   .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 0;font-family:var(--serif);font-size:1.55rem}
@@ -136,11 +137,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .item-head{display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:baseline}
   .item-head h2{font-size:clamp(1.9rem,3.6vw,2.6rem)}
   .dots{border-bottom:1px dotted var(--ink-soft);transform:translateY(-.35em)}
-  .price{font-weight:600;font-size:1.1rem;white-space:nowrap}
+  .price{font-weight:600;font-size:1.1rem;text-align:right;max-width:24ch}
   .sum{margin:.6rem 0 0;font-size:1.1rem;max-width:52ch}
-  .incl{margin:.9rem 0 0;padding-left:1.1rem;color:var(--ink-soft);columns:2;column-gap:2.5rem}
+  .incl{margin:.9rem 0 0;padding-left:1.1rem;list-style:disc;color:var(--ink-soft);columns:2;column-gap:2.5rem}
   .incl li{break-inside:avoid;margin-bottom:.3rem}
-  .time{margin:.9rem 0 0;font-size:.95rem;color:var(--ink-soft)}
+  .time{margin:.5rem 0 0;font-family:var(--mono);font-size:.74rem;color:var(--ink-soft)}
   .index{list-style:none;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .index a{display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.25rem;background:var(--wall);text-decoration:none;height:100%}
   .index a:hover{background:var(--paper)}
@@ -159,7 +160,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .rules-grid dd{margin:0;color:var(--ink-soft);font-size:.95rem}
   .more{margin:1.4rem 0 0;color:var(--ink-soft)}
   .more a{color:var(--ink)}
-  @media (max-width:860px){.founding-inner,.faq-wrap,.pr-grid,.index,.rules-grid{grid-template-columns:minmax(0,1fr)}.price{white-space:normal}}
+  @media (max-width:860px){.founding-inner,.faq-wrap,.pr-grid,.index,.rules-grid{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:860px){.incl{columns:1}}
-  @media (max-width:520px){.item-head{grid-template-columns:1fr}.dots{display:none}}
+  @media (max-width:520px){.item-head{grid-template-columns:1fr}.dots{display:none}.price{text-align:left;max-width:none}}
 </style>

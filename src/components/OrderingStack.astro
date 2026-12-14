@@ -101,7 +101,7 @@
 </script>
 
 <style>
-  .ost{padding:clamp(3.5rem,7vw,6rem) 0;border-bottom:1px solid var(--line)}
+  .ost{padding:clamp(3.5rem,7vw,6rem) 0 0}
   .ost-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(1.8rem,4vw,2.8rem)}
   .ost-head h2{font-size:clamp(2.4rem,5vw,4.4rem);line-height:.95;max-width:14ch}
   .ost-head > p{margin:0;color:var(--ink-soft);max-width:46ch}
@@ -152,6 +152,7 @@
   @media (max-width:860px){
     .ost-head,.ost-grid{grid-template-columns:minmax(0,1fr)}
     .ost-front{display:flex;flex-direction:column;align-items:center}
+    .ost-cap b{display:block;margin:0 0 .2rem}
   }
   @media (prefers-reduced-motion:reduce){.wf-menu li,.wf-add,.wf-cart,.ly{transition:none}}
 </style>

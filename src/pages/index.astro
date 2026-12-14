@@ -326,7 +326,6 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
 </script>
 
 <style>
-  .eyebrow{margin:0 0 1rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.02em;color:var(--cobalt)}
 
   /* ---------- hero ---------- */
   .hx{padding:0 0 clamp(2.5rem,5vw,4rem)}
@@ -419,13 +418,14 @@ const night = { orders: 41, takings: 1284.6, answered: 17, bars: [22, 38, 30, 64
   .sec-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end;margin-bottom:clamp(2rem,4vw,3rem)}
   .sec-head h2,.door-head h2,.rules-head h2,.closing h2{font-size:clamp(2.8rem,6vw,5.2rem);line-height:.94}
   .menu-lede{margin:0 0 1.2rem;color:var(--ink-soft);max-width:44ch}
-  .menu-card{list-style:none;margin:0;padding:clamp(.5rem,1.5vw,1rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line)}
+  .menu-card{list-style:none;margin:0;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line)}
+  .menu-card li{display:grid;grid-row:span 3;grid-template-rows:subgrid}
   .menu-card li + li{border-left:1px solid var(--line)}
-  .menu-card a{display:grid;grid-template-columns:2.4rem 1fr;column-gap:.4rem;height:100%;padding:clamp(1.25rem,2.5vw,2rem);text-decoration:none;color:inherit;transition:background .3s}
+  .menu-card a{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start;grid-template-columns:2.4rem 1fr;column-gap:.4rem;height:100%;padding:clamp(1.25rem,2.5vw,2rem);text-decoration:none;color:inherit;transition:background .3s}
   .m-no{grid-row:span 3;font-family:var(--mono);font-size:.8rem;color:var(--cobalt);padding-top:.6rem}
   .m-name{font-family:var(--serif);font-size:clamp(1.9rem,3vw,2.6rem);line-height:1}
   .m-price{margin-top:.5rem;font-family:var(--mono);font-size:.8rem;color:var(--cobalt)}
-  .m-sum{margin-top:.8rem;max-width:44ch;color:var(--ink-soft);font-size:.98rem}
+  .m-sum{margin-top:.8rem;align-self:start;max-width:44ch;color:var(--ink-soft);font-size:.98rem}
   .menu-card a:hover{background:#fff}
   .menu-card a:hover .m-name{color:var(--cobalt)}
 
