@@ -3,6 +3,7 @@
 // The rest of the site is the AI studio; this page is deliberately quieter, so the work brings the colour.
 import Base from '../../layouts/Base.astro';
 import Device from '../../components/Device.astro';
+import Flow from '../../components/Flow.astro';
 import { getCollection } from 'astro:content';
 import { samples } from '../../data/samples';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -69,7 +70,9 @@ const backOfHouse = [
           </div>
           <div class="wrap">
             <div class="room room-split">
-              <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" alt={`${p.data.title}${p.data.brand ? ' concept' : ''}: ${s.hero.caption}`} />
+              {s.flow
+                ? <Flow from={s.hero} to={s.flow.to} cta={s.flow.cta} labels={s.flow.labels} />
+                : <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" alt={`${p.data.title}${p.data.brand ? ' concept' : ''}: ${s.hero.caption}`} />}
               <Device kind="phone" src={s.phone.src} w={s.phone.w} h={s.phone.h} mode="hover" top={s.top} alt={`${p.data.title}${p.data.brand ? ' concept' : ''} on a phone: ${s.phone.caption}`} />
             </div>
             <div class="paint" aria-label={`${p.data.title} colour palette`}>

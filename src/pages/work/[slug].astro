@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Device from '../../components/Device.astro';
+import Flow from '../../components/Flow.astro';
 import { getCollection, render } from 'astro:content';
 import { samples } from '../../data/samples';
 
@@ -49,9 +50,11 @@ const phones = [s.phone, ...s.screens.filter((x) => x.kind === 'phone')];
 
   <section class="wrap">
     <div class="room" style={`--tint:${s.tint}`}>
-      <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" eager alt={`${d.title}: ${s.hero.caption}`} />
+      {s.flow
+        ? <Flow from={s.hero} to={s.flow.to} cta={s.flow.cta} labels={s.flow.labels} eager />
+        : <Device kind="browser" src={s.hero.src} w={s.hero.w} h={s.hero.h} mode="hover" eager alt={`${d.title}: ${s.hero.caption}`} />}
     </div>
-    <p class="room-cap">{s.hero.caption} Hover over the screen to scroll the full page.</p>
+    <p class="room-cap">{s.flow ? `${s.hero.caption} Then one click through to ${s.flow.labels[1].toLowerCase()}, which scrolls on its own.` : `${s.hero.caption} Hover over the screen to scroll the full page.`}</p>
   </section>
 
   <section class="section">

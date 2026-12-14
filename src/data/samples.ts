@@ -10,6 +10,7 @@ export const samples: Record<string, {
   top: string;           // colour behind a phone's status bar
   fonts: string;         // Google Fonts query for the type specimens
   hero: Screen;          // full page, scrolls on hover
+  flow?: { to: Screen; cta: [number, number]; labels: [string, string] };  // optional: the hero clicks through into the app
   phone: Screen;
   screens: Screen[];
   palette: Swatch[];
@@ -77,10 +78,14 @@ export const samples: Record<string, {
     tint: '#DDE3E8',
     top: '#0B1422',
     fonts: 'family=Inter:wght@400;600;700',
-    hero: { src: 'bt-home', w: 2000, h: 1759, kind: 'browser', caption: "The planner. The optimised plan's cost, facilities and trips, the network on a map, and where the money goes." },
+    hero: { src: 'bt-landing', w: 2000, h: 1250, kind: 'browser', caption: "The landing: the whole supply chain over a night map of Kalimantan, the delivered cost per tonne, and every shipping route." },
+    flow: {
+      to: { src: 'bt-home', w: 2000, h: 1759, kind: 'browser', caption: "The planner: the optimised plan's cost, facilities and trips, the network on a map, and where the money goes." },
+      cta: [91.5, 4],
+      labels: ['The landing', 'The planner'],
+    },
     phone: { src: 'bt-m-landing', w: 780, h: 6464, kind: 'phone', caption: "The landing on a phone: the network over Kalimantan at night, then the plan told in plain numbers." },
     screens: [
-      { src: 'bt-landing', w: 2000, h: 1250, kind: 'browser', caption: "The landing: the whole supply chain over a night map of Kalimantan, with every shipping route listed." },
       { src: 'bt-sandbox', w: 2000, h: 1482, kind: 'browser', caption: "Scenario sandbox: switch on a flood, a new airport or new transport rates, and re-optimise." },
       { src: 'bt-report', w: 2000, h: 1825, kind: 'browser', caption: "A one-page plan report, ready to print or save as PDF." },
     ],

@@ -1,0 +1,107 @@
+---
+// A browser frame that plays one short visit: the landing page, a click on its main button,
+// then the app behind it slides up and scrolls. Used where the landing is the best first look.
+// Plays while on screen; stops off screen. With reduced motion it stays still, and the two
+// step buttons below switch between the screens.
+import type { Screen } from '../data/samples';
+interface Props {
+  from: Screen;                 // the landing, exactly one screen tall
+  to: Screen;                   // the app it opens into, may be taller
+  cta: [number, number];        // centre of the clicked button, in % of the screen
+  labels: [string, string];
+  eager?: boolean;
+}
+const { from, to, cta, labels, eager = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class="flow" data-flow style={`--cx:${cta[0]}%;--cy:${cta[1]}%`}>
+  <div class="body">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="screen">
+      <img class="f-from" src={`${base}/samples/${from.src}.webp`} width={from.w} height={from.h} alt={from.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <div class="f-to"><img src={`${base}/samples/${to.src}.webp`} width={to.w} height={to.h} alt={to.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+      <span class="ring" aria-hidden="true"></span>
+      <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.1 1.4L9.6 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="f-steps">
+    <button type="button" data-go="0" aria-pressed="true"><span>01</span>{labels[0]}</button>
+    <span class="f-arrow" aria-hidden="true"></span>
+    <button type="button" data-go="1" aria-pressed="false"><span>02</span>{labels[1]}</button>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [], visible = false, held = reduce;
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    const set = (...on: string[]) => {
+      ['aim', 'show', 'press', 'open', 'scroll'].forEach((c) => root.classList.toggle(c, on.includes(c)));
+      const step = on.includes('open') ? 1 : 0;
+      btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === step)));
+    };
+    const play = () => {
+      stop(); set();
+      at(1600, () => set('show'));
+      at(1800, () => set('show', 'aim'));
+      at(3000, () => set('show', 'aim', 'press'));
+      at(3400, () => set('open'));
+      at(5000, () => set('open', 'scroll'));
+      at(11500, () => set());
+      at(13000, play);
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      held = true; stop();
+      if (b.dataset.go === '1') set('open'); else set();
+    }));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (held) return;
+      if (!visible) stop(); else if (!timers.length) play();
+    }, { threshold: 0.35 }).observe(root);
+    document.addEventListener('visibilitychange', () => {
+      if (held) return;
+      if (document.hidden) stop(); else if (visible) play();
+    });
+  });
+</script>
+
+<style>
+  .flow{margin:0;min-width:0}
+  .body{position:relative;background:#fff;overflow:hidden;border-radius:12px;border:1px solid #D3D3CE;
+    box-shadow:0 1px 0 rgba(0,0,0,.04), 0 30px 60px -28px rgba(23,24,27,.35), 0 12px 24px -16px rgba(23,24,27,.18)}
+  .bar{display:flex;gap:6px;align-items:center;height:30px;padding:0 12px;background:#F3F3F0;border-bottom:1px solid #DEDED9}
+  .bar i{width:9px;height:9px;border-radius:50%;background:#D3D3CE}
+  .screen{position:relative;overflow:hidden;aspect-ratio:16/10;container-type:size;background:#0B1422}
+  .screen img{display:block;width:100%;height:auto;max-width:none}
+  .f-to{position:absolute;inset:0;overflow:hidden;background:#fff;transform:translateY(101%);transition:transform .9s cubic-bezier(.6,0,.2,1);box-shadow:0 -20px 40px -20px rgba(0,0,0,.5)}
+  .f-to img{transition:transform 1s cubic-bezier(.45,.05,.4,1)}
+  .open .f-to{transform:none}
+  .scroll .f-to img{transform:translateY(calc(-100% + 100cqh));transition-duration:5.5s}
+
+  /* the visitor's cursor, and the ripple where it clicks */
+  .cursor{position:absolute;z-index:3;left:58%;top:78%;width:clamp(14px,2.4cqw,30px);height:auto;opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));translate:-20% -12%;
+    transition:left 1.1s cubic-bezier(.5,0,.2,1),top 1.1s cubic-bezier(.5,0,.2,1),opacity .3s,transform .15s}
+  .show .cursor{opacity:1}
+  .aim .cursor{left:var(--cx);top:var(--cy)}
+  .press .cursor{transform:scale(.85)}
+  .ring{position:absolute;z-index:2;left:var(--cx);top:var(--cy);width:6cqw;aspect-ratio:1;margin:-3cqw 0 0 -3cqw;border-radius:50%;border:2px solid #fff;opacity:0;transform:scale(.3);pointer-events:none}
+  .press .ring{animation:ring .5s ease-out}
+  @keyframes ring{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+
+  /* the two steps, which also switch the screen by hand */
+  .f-steps{display:flex;align-items:center;gap:.7rem;margin-top:1.1rem;flex-wrap:wrap}
+  .f-steps button{display:inline-flex;align-items:baseline;gap:.5rem;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;font-size:.88rem;color:var(--ink-soft);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+  .f-steps button span{font-family:var(--mono);font-size:.72rem;color:var(--cobalt)}
+  .f-steps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--wall)}
+  .f-steps button[aria-pressed="true"] span{color:#AEB6FF}
+  .f-arrow{width:1.6rem;height:1px;background:var(--ink-soft);position:relative}
+  .f-arrow::after{content:'';position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid var(--ink-soft);border-right:1px solid var(--ink-soft);transform:rotate(45deg)}
+  @media (prefers-reduced-motion:reduce){
+    .f-to,.f-to img,.cursor{transition:none !important}
+    .cursor,.ring{display:none}
+  }
+</style>
